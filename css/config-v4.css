@@ -1,0 +1,100 @@
+/* ============================================================
+   فضاء موناد — ملف الإعدادات الواحد
+   هذا هو المكان الوحيد لتعديل الألوان والأحجام الأساسية.
+   كل مود يحتاج 6 ألوان بذرة فقط، وبقية الدرجات تُشتق تلقائياً:
+   1) الخلفية  2) السطح/البطاقة  3) النص
+   4) العنوان/الأساسي  5) التمييز/الأزرار  6) التوهج/الخطوط
+   ============================================================ */
+:root{
+  /* الأحجام والثوابت */
+  --cfg-icon:30px;          /* حجم أيقونات البنر */
+  --cfg-logo:44px;          /* حجم الشعار */
+  --cfg-radius:26px;        /* استدارة البطاقات */
+  --cfg-blur:5px;           /* بلور الأسطح البلورية */
+  --cfg-font-body:'IBM Plex Sans Arabic',sans-serif;
+  --cfg-font-title:'Hail Elastic Light',sans-serif;
+}
+/* اشتقاق بقية متغيرات الموقع من ألوان البذرة الستة */
+html{
+  --m-bg:var(--seed-bg);
+  --m-surface:transparent;
+  --m-crystal-bg:color-mix(in srgb,var(--seed-surface) 72%,transparent);
+  --m-ink:var(--seed-ink);
+  --m-ink-soft:color-mix(in srgb,var(--seed-ink) 82%,var(--seed-bg));
+  --m-title:var(--seed-primary);
+  --m-heading:var(--seed-primary);
+  --m-accent:var(--seed-accent);
+  --m-badge-ink:var(--seed-surface);
+  --m-gdot:color-mix(in srgb,var(--seed-glow) 55%,transparent);
+  --m-gpanel-line:color-mix(in srgb,var(--seed-glow) 42%,transparent);
+  --m-gpanel-shadow:color-mix(in srgb,var(--seed-primary) 28%,transparent);
+  --m-gfocus:color-mix(in srgb,var(--seed-glow) 34%,transparent);
+  --m-gstar-a:color-mix(in srgb,var(--seed-glow) 65%,#fff);
+  --m-gstar-b:var(--seed-glow);
+  --m-gstar-c:var(--seed-primary);
+  --m-side-a:color-mix(in srgb,var(--seed-bg) 58%,transparent);
+  --m-side-b:color-mix(in srgb,var(--seed-bg) 44%,transparent);
+  --m-side-c:color-mix(in srgb,var(--seed-bg) 24%,transparent);
+  --m-insta-a:color-mix(in srgb,var(--seed-surface) 75%,transparent);
+  --m-insta-b:color-mix(in srgb,var(--seed-bg) 45%,transparent);
+  --m-footer-ink:var(--seed-ink);
+  --m-footer-title:var(--seed-primary);
+  --m-footer-line:color-mix(in srgb,var(--seed-primary) 35%,transparent);
+}
+/* نهار المريخ — الألوان الحالية كما هي */
+html{
+  color-scheme:light;
+  --seed-bg:#cfc0ab;        /* غبار المريخ */
+  --seed-surface:#ddcfba;   /* بيج الضفّة */
+  --seed-ink:#211712;       /* حبر المريخ */
+  --seed-primary:#7c1d12;   /* مريخي داكن */
+  --seed-accent:#b51200;    /* جمر المريخ */
+  --seed-glow:#b23a2a;
+  --m-heading:#17110d;      /* ظلّ المريخ */
+}
+/* ليل الفرات — الألوان الحالية كما هي */
+html.monad-night{
+  color-scheme:dark;
+  --seed-bg:#111111;        /* أسود ليل الفرات */
+  --seed-surface:#161616;
+  --seed-ink:#f7f2ea;       /* أبيض الضفّة */
+  --seed-primary:#ff8a70;   /* مرجان الفرات */
+  --seed-accent:#ff8a70;
+  --seed-glow:#ffb3a7;      /* ورد المدار */
+  --m-ink-soft:#e8e2d8;     /* رماد النجوم */
+  --m-crystal-bg:#111111;
+  --m-footer-line:#393838;  /* خطّ الليل */
+}
+/* ============================================================
+   المودان الخاصان من لون مجد #347D76: داكن ونهار فاتح منه.
+   الأيقونة السرية في «لحظة ضياع» تبدّل عائلة المود فوق،
+   وزر المود فوق يدور بين الخاصين فقط أثناء التفعيل، بكلاس على html:
+   monad-custom-1 (داكن) / monad-custom-2 (نهار فاتح)
+   ============================================================ */
+html.monad-custom-1{
+  /* الخاص الداكن — معتمد 2026-12-16 */
+  color-scheme:dark;
+  --seed-bg:#173F3A;        /* كحلي عميق — الخلفية */
+  --seed-surface:#347D76;   /* لون مجد الأخضر المزرق — السطح/البطاقات */
+  --seed-ink:#E8DCC8;       /* رملي فاتح — النص */
+  --seed-primary:#FF8A70;   /* مرجاني دافئ — العناوين والأيقونات */
+  --seed-accent:#FF8A70;    /* مرجاني دافئ — الأزرار والتمييز */
+  --seed-glow:#FF8A70;      /* مرجاني دافئ — التوهج والخطوط المدارية */
+  --m-ink-soft:color-mix(in srgb,var(--seed-ink) 82%,var(--seed-bg));
+  --m-crystal-bg:color-mix(in srgb,var(--seed-surface) 55%,var(--seed-bg));
+  --m-footer-line:color-mix(in srgb,var(--seed-surface) 65%,transparent);
+}
+html.monad-custom-2{
+  /* الخاص النهاري — حضور أقوى للون مجد #347D76 بلا إزعاج */
+  color-scheme:light;
+  --seed-bg:#B7D8CF;        /* لون مجد مفتّحاً بقوة — الخلفية */
+  --seed-surface:#7FB8B0;   /* درجة مشبعة من لون مجد — البطاقات */
+  --seed-ink:#0F2F2B;       /* أعمق درجات لون مجد — النص */
+  --seed-primary:#14524B;   /* لون مجد مغتماً — العناوين والأيقونات */
+  --seed-accent:#347D76;    /* لون مجد نفسه — الأزرار والتمييز */
+  --seed-glow:#347D76;      /* لون مجد نفسه — التوهج والخطوط المدارية */
+  --m-heading:#0F2F2B;
+  --m-ink-soft:color-mix(in srgb,var(--seed-ink) 82%,var(--seed-bg));
+  --m-crystal-bg:color-mix(in srgb,var(--seed-surface) 78%,transparent);
+  --m-footer-line:color-mix(in srgb,var(--seed-accent) 65%,transparent);
+}
