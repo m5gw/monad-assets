@@ -1,0 +1,16 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معاينة موناد التجريبية</title>
+<link rel="stylesheet" href="css/config.css">
+<style>body{margin:0;background:var(--m-bg);color:var(--m-ink);font-family:var(--cfg-font-body);padding:20px}
+.card{background:var(--m-crystal-bg);border:1px solid var(--m-gpanel-line);border-radius:var(--cfg-radius);padding:20px;backdrop-filter:blur(var(--cfg-blur))}
+h1{color:var(--m-title)}button{background:var(--m-accent);color:var(--m-badge-ink);border:0;border-radius:999px;padding:10px 18px;margin:4px;cursor:pointer}</style></head>
+<body><h1>فضاء موناد — معاينة تجريبية</h1>
+<p>جرّب المودات هنا قبل رفعها للموقع الحي. الألوان من ملف الإعدادات الواحد css/config.css.</p>
+<div><button onclick="setMode('')">نهار المريخ</button>
+<button onclick="setMode('monad-night')">ليل الفرات</button>
+<button onclick="setMode('monad-custom-1')">مود مجد 1</button>
+<button onclick="setMode('monad-custom-2')">مود مجد 2</button></div>
+<div class="card"><h2>بطاقة مقال تجريبية</h2><p>نص تجريبي لمعاينة الخلفية والسطح والنص والعنوان والتمييز والتوهج.</p>
+<button>قراءة المزيد</button></div>
+<script>function setMode(c){document.documentElement.className=c}</script></body></html>
