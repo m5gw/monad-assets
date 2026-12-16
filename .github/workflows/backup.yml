@@ -1,0 +1,21 @@
+name: monad-backup
+on:
+  schedule:
+    - cron: '0 3 * * 5'   # كل جمعة 03:00 UTC
+  workflow_dispatch:
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Snapshot assets with checksums
+        run: |
+          mkdir -p snapshot
+          cp -R css js img snapshot/ 2>/dev/null || true
+          cp songs.json CHANGELOG.md snapshot/ 2>/dev/null || true
+          cd snapshot && find . -type f -exec sha256sum {} + > MANIFEST.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monad-backup-${{ github.run_id }}
+          path: snapshot
+          retention-days: 90
