@@ -103,12 +103,12 @@ jobs:
           css2=re.sub(r'([^{}]+)\{([^{}]*)\}', repl, css)
           extra=[]
           for sel in ['.monad-hero p','.post-body blockquote p','.entry-content blockquote p']:
-              if sel not in changed and sel not in css2:
+              if sel not in changed:
                   extra.append(sel+'{font-family:var(--cfg-font-poem)}'); changed.append(sel+' (added in monad-v28)')
           if extra: css2=css2.rstrip()+'\n'+''.join(extra)+'\n'
           assert changed, 'no poem/quote selectors changed'
           assert not any(re.search(r'(^|[,\s])h[1-6]([,\s:{]|$)|post-title|widget-title', s) for s in changed), changed
-          css2=css2.replace('monad-v27','monad-v28')
+          css2=css2.replace('.post-body blockquote,.post-body li,.post-body p{font-family:var(--cfg-font-poem);font-size:1.08em}','.post-body blockquote{font-family:var(--cfg-font-poem);font-size:1.08em}.post-body li,.post-body p{font-size:1.08em}');changed=[('.post-body blockquote (split from li/p)' if s.startswith('.post-body blockquote,.post-body li') else s) for s in changed];css2=css2.replace('monad-v27','monad-v28')
           Path('css/monad-v28.css').write_text(css2, encoding='utf-8')
           pv=Path('preview.html'); t=pv.read_text(encoding='utf-8'); pv.write_text(t.replace('config-v7.css','config-v8.css').replace('monad-v27.css','monad-v28.css'), encoding='utf-8')
           report=['# Year of Handcrafts font','',f'Source page: {SRC_PAGE}',f'Download button URL: {SRC_DL}',f'Resolved download: {final}',f'Download bytes: {len(data)}',f'Download sha256: {hashlib.sha256(data).hexdigest()}','', 'Hosted by Majd explicit decision on 2026-12-17 after the grey-area licence discussion.','Use: poetic intro lines and quotes only. Headings: Fustat. Body: IBM Plex Sans Arabic.','Scope: development site xmonadx.blogspot.com only until Majd phone check. Production majdonad.space untouched.','', '## Files']+manifest+['',f'Primary web file: fonts/year-of-handcrafts.woff2 (from {primary.name})','', '## Selectors changed in css/monad-v28.css']+[f'- {s}' for s in changed]+['','Config: css/config-v8.css defines @font-face and --cfg-font-poem.']
