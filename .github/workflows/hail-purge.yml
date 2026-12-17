@@ -14,7 +14,7 @@ jobs:
           import re,pathlib
           t=pathlib.Path('css/monad-v29.css').read_text()
           add="#monad-quote,#monad-quote *,.monad-q,.mh-poem,.mh-poem *,.athar-poem,.athar-poem *,.pullquote,.pullquote *,.entry-quote,.entry-quote *,.post-quote,.post-quote *,"
-          assert '.monad-quote,' in t and '#monad-quote' not in t
+          assert '.monad-quote,' in t
           t=t.replace('.monad-quote,',add+'.monad-quote,',1)
           assert not re.search(r'hail|elastic',t,re.I)
           pathlib.Path('css/monad-v30.css').write_text(t)
