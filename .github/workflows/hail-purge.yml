@@ -1,60 +1,26 @@
-name: hail-purge-transform
+name: hail-content-audit
 on:
   workflow_dispatch:
-permissions:
-  contents: write
 jobs:
-  transform:
+  audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build config-v9 and monad-v29 dev only
+      - name: Audit live files and content contexts
         run: |
           python3 - <<'PY'
-          import re,pathlib,urllib.request,json,time
-          def clean(t):
-              t=re.sub(r"@font-face\s*\{[^{}]*?(?:hail|elastic)[^{}]*?\}",'',t,flags=re.I)
-              t=re.sub(r"font-family\s*:\s*[^;}]*?(?:hail|elastic)[^;}]*",'font-family:var(--cfg-font-label)',t,flags=re.I)
-              return t
-          cfg=clean(pathlib.Path('css/config-v8.css').read_text())
-          if '--cfg-font-label' not in cfg:
-              cfg=cfg.replace("--cfg-font-title:'Fustat',sans-serif;","--cfg-font-title:'Fustat',sans-serif;\n  --cfg-font-label:'Fustat',sans-serif;")
-          assert "--cfg-font-body:'IBM Plex Sans Arabic'" in cfg
-          assert "--cfg-font-poem:'Year of Handcrafts'" in cfg
-          assert '--cfg-font-label' in cfg and not re.search(r'hail|elastic',cfg,re.I)
-          pathlib.Path('css/config-v9.css').write_text(cfg)
-          mon=clean(pathlib.Path('css/monad-v28.css').read_text())
-          old=re.findall(r'\.post-body blockquote[^{}]*\{[^{}]*\}',mon)
-          print('OLD POST-BODY RULES',old)
-          labels="a[href*='/search/label/'],.entry-category,.entry-category a,.post-labels a,.label-name,.Label li a,.glabel,.tc-label,.mh-start-label,.mh-enter-label{font-family:var(--cfg-font-label)}"
-          quotes="blockquote,blockquote *:not(h1,h2,h3,h4,h5,h6,button),q,q *,.monad-quote,.monad-quote *:not(h1,h2,h3,h4,h5,h6,button),.monad-poem,.monad-poem *:not(h1,h2,h3,h4,h5,h6,button),.quote,.quote *:not(h1,h2,h3,h4,h5,h6,button),.poem,.poem *:not(h1,h2,h3,h4,h5,h6,button),.verse,.verse *:not(h1,h2,h3,h4,h5,h6,button),.lawha-poem,.lawha-poem *:not(h1,h2,h3,h4,h5,h6,button),[class*='quote'],[class*='quote'] *:not(h1,h2,h3,h4,h5,h6,button),[class*='poem'],[class*='poem'] *:not(h1,h2,h3,h4,h5,h6,button),[class*='verse'],[class*='verse'] *:not(h1,h2,h3,h4,h5,h6,button),.post-body i,.post-body .i{font-family:var(--cfg-font-poem)!important}"
-          body=".post-body p,.post-body li,.entry-content p,.entry-content li{font-family:var(--cfg-font-body)}"
-          new=labels+body+quotes
-          mon2,n=re.subn(r'\.post-body blockquote[^{}]*\{[^{}]*\}',new,mon,count=1)
-          print('replaced quote rule',n)
-          if n==0: mon2=mon+new
-          assert not re.search(r'hail|elastic',mon2,re.I)
-          assert '--cfg-font-label' in mon2 and 'blockquote' in mon2 and '.monad-quote' in mon2
-          pathlib.Path('css/monad-v29.css').write_text(mon2)
-          print('config-v9 bytes',len(cfg),'monad-v29 bytes',len(mon2))
-          print('=== CONTENT AUDIT DEV FEEDS ===')
+          import re,pathlib,urllib.request,json
+          for f in ['css/base-v10.css','css/vars-v20.css','css/config-v9.css','css/maintenance-v2.css','css/monad-v29.css','js/galaxies-v3.js','js/start.js','js/main-v39.js']:
+              p=pathlib.Path(f); t=p.read_text(errors='ignore') if p.exists() else ''
+              print(f,'exists',p.exists(),'hail',len(re.findall(r'hail|elastic',t,re.I)),'fonts',sorted(set(re.findall(r'font-family\s*:\s*[^;}]+',t)))[:8])
           for kind in ['pages','posts']:
               u=f'https://xmonadx.blogspot.com/feeds/{kind}/default?alt=json&max-results=50'
-              data=None
-              for a in range(3):
-                  try:
-                      req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
-                      data=json.loads(urllib.request.urlopen(req,timeout=30).read().decode('utf-8','ignore')); break
-                  except Exception as e:
-                      print(kind,'try',a,'ERR',e); time.sleep(5)
-              if not data: continue
+              req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
+              data=json.loads(urllib.request.urlopen(req,timeout=30).read().decode('utf-8','ignore'))
               for e in data.get('feed',{}).get('entry',[]):
-                  title=e.get('title',{}).get('$t','')
-                  c=e.get('content',{}).get('$t','')
-                  print(kind,title,'hail',len(re.findall(r'hail|elastic',c,re.I)),'bq',len(re.findall(r'<blockquote',c,re.I)),'qmarks',c.count('«'),'quotecls',len(re.findall(r'class=["\'][^"\']*(?:quote|poem|verse)',c,re.I)),'fonts',sorted(set(re.findall(r'font-family\s*:\s*[^;"\'}]+',c)))[:5])
+                  title=e.get('title',{}).get('$t',''); c=e.get('content',{}).get('$t','')
+                  for m in re.finditer(r'hail|elastic',c,re.I):
+                      print('HAIL',kind,title,re.sub(r'\s+',' ',c[max(0,m.start()-220):m.start()+220]))
+                  for m in re.finditer('«',c):
+                      print('QUOTE',kind,title,re.sub(r'\s+',' ',c[max(0,m.start()-260):m.start()+180]))
           PY
-          git config user.name github-actions
-          git config user.email github-actions@github.com
-          git add css/config-v9.css css/monad-v29.css
-          git commit -m "Dev only: purge Hail, Fustat labels, Handcrafts quotes v9/v29" || echo "nothing to commit"
-          git push
