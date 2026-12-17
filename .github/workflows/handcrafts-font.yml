@@ -32,7 +32,7 @@ jobs:
           else:
               ext='.ttf' if data[:4] in (b'\x00\x01\x00\x00',b'true') else '.otf' if data[:4]==b'OTTO' else '.woff2' if data[:4]==b'wOF2' else '.bin'
               p=work/('YearOfHandcrafts'+ext); p.write_bytes(data); files.append(p)
-          fonts=[p for p in files if p.suffix.lower() in ('.ttf','.otf','.woff','.woff2')]
+          fonts=[p for p in files if p.suffix.lower() in ('.ttf','.otf','.woff','.woff2') and not p.name.startswith('._')]
           assert fonts, ('no font files', [str(p) for p in files])
           def san(s): return re.sub(r'[^A-Za-z0-9._-]+','-',s).strip('-') or 'font'
           def weight(p):
