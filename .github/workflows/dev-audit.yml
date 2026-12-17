@@ -8,44 +8,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Audit grains and vinyl sources
+      - name: Audit day grain layers
         run: |
           python3 - <<'PY'
           import os,re,urllib.request
-          from collections import Counter
-          terms=['starCanvas','heroStarCanvas','mfFleeStars','mfMarsDust','drawStars','nomadVinyl','vinylBadge','songsBadge','body:not(:has(.gmap2))::after','osl-stars']
-          keep=('config-v9','vars-v20','monad-v30','monad-v31','maintenance-v2','main-v43','main-v44','galaxies-v3','start.js','base-')
+          terms=['starCanvas','heroStarCanvas','mfFleeStars','mfMarsDust','drawStars','createElement']
+          print('--- repo all files with terms (latest-ish only)')
           for root,dirs,files in os.walk('.'):
-            if '.git' in root: continue
+            dirs[:]=[d for d in dirs if d!='.git']
             for f in sorted(files):
               p=os.path.join(root,f)
-              if not any(k in p for k in keep): continue
-              try: s=open(p,encoding='utf-8',errors='ignore').read()
-              except: continue
+              if not re.search(r'(v3[0-9]|v4[0-9]|config|vars|base|galaxies|start|maintenance|preview)',p): continue
+              s=open(p,encoding='utf-8',errors='ignore').read()
               c={t:s.count(t) for t in terms if s.count(t)}
-              if c: print(p,len(s),c)
-          def rules(p):
-            s=open(p,encoding='utf-8').read()
-            return Counter(x.strip() for x in s.split('}') if x.strip())
-          a=rules('css/monad-v30.css'); b=rules('css/monad-v31.css')
-          print('--- monad v30->v31 removed rules')
-          for x in (a-b): print(x[:500])
-          print('--- monad v30->v31 added rules')
-          for x in (b-a): print(x[:500])
-          import difflib
-          x=open('js/main-v43.js',encoding='utf-8').read().splitlines()
-          y=open('js/main-v44.js',encoding='utf-8').read().splitlines()
-          print('--- main v43->v44 diff')
-          for line in difflib.unified_diff(x,y,lineterm='',n=1):
-            print(line[:600])
-          print('--- live homepage')
-          req=urllib.request.Request('https://xmonadx.blogspot.com/',headers={'User-Agent':'Mozilla/5.0'})
+              if c: print(p,c)
+          req=urllib.request.Request('https://xmonadx.blogspot.com/',headers={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36'})
           h=urllib.request.urlopen(req,timeout=30).read().decode('utf-8','ignore')
-          print('html bytes',len(h))
-          print('assets',sorted(set(re.findall(r'cdn\.jsdelivr\.net/gh/m5gw/monad-assets@main/[^\"\' ]+',h))))
-          print('canvas tags',re.findall(r'<canvas[^>]*>',h)[:20])
-          for t in ['starCanvas','heroStarCanvas','nomadVinyl','vinylBadge','songsBadge']:
-            for m in re.finditer(t,h):
-              print(t,h[max(0,m.start()-180):m.start()+220].replace(chr(10),' ')[:420])
-              break
+          print('--- live html',len(h),'canvas',re.findall(r'<canvas[^>]*>',h))
+          for t in terms+['nomadVinyl','vinylBadge']:
+            print('html count',t,h.count(t))
+          assets=sorted(set(re.findall(r'cdn\.jsdelivr\.net/gh/m5gw/monad-assets@main/[^\"\' )]+',h)))
+          for a in assets: print('ASSET',a)
+          for a in assets:
+            if not a.endswith(('.js','.css')): continue
+            p=a.split('@main/')[1]
+            if not os.path.exists(p): print('missing local',p); continue
+            s=open(p,encoding='utf-8',errors='ignore').read()
+            c={t:s.count(t) for t in terms if s.count(t)}
+            print('LIVE',p,len(s),c)
+            if p.endswith('.css'):
+              for rule in s.split('}'):
+                if 'radial-gradient' in rule and ('body' in rule or '::before' in rule or '::after' in rule or 'star' in rule.lower()):
+                  print(' CSSRULE',rule.strip()[:420])
           PY
