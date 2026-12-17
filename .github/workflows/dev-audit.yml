@@ -1,4 +1,4 @@
-name: dev-stars-dust-return-1s-plus-1s-v48
+name: dev-stars-dust-fadeout-750-v49
 on:
   workflow_dispatch:
   push:
@@ -10,52 +10,52 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build main-v48 (dev only)
+      - name: Build main-v49 (dev only)
         run: |
           python3 - <<'PY'
           import os
-          assert not os.path.exists('js/main-v48.js'), 'main-v48 exists'
-          js=open('js/main-v47.js',encoding='utf-8').read()
+          assert not os.path.exists('js/main-v49.js'), 'main-v49 exists'
+          js=open('js/main-v48.js',encoding='utf-8').read()
           orig=js
           assert '#8a5a3c' not in js, 'day grain colour present'
           assert '#b34a2e' in js, 'mars dust missing'
           reps=[
-           ("Dev only v47 (from v46): hero upper-interface stars stay fixed, do not fade on scroll; other night stars and Mars dust fade while scrolling, back in 2000ms after it stops", "Dev only v48 (from v47): hero upper-interface stars stay fixed, do not fade on scroll; other night stars and Mars dust fade out while scrolling, stay hidden 1000ms after it stops, then fade in over 1000ms"),
-           ("#starCanvas,#mfFleeStars,#mfMeteors,.monad-fall-stars{transition:opacity .45s ease}", "#starCanvas,#mfFleeStars,#mfMeteors,.monad-fall-stars{transition:opacity 1s ease}"),
-           ("html.monad-night body:not(:has(.gmap2))::after{transition:opacity .45s ease}", "html.monad-night body:not(:has(.gmap2))::after{transition:opacity 1s ease}"),
-           ("html.mf-night-stars-faded .monad-fall-stars{opacity:0!important}", "html.mf-night-stars-faded .monad-fall-stars{transition:opacity .45s ease;opacity:0!important}"),
-           ("html.monad-night.mf-night-stars-faded body:not(:has(.gmap2))::after{opacity:0}", "html.monad-night.mf-night-stars-faded body:not(:has(.gmap2))::after{transition:opacity .45s ease;opacity:0}"),
-           ("remove('mf-night-stars-faded');timer=null},2000)", "remove('mf-night-stars-faded');timer=null},1000)"),
-           ('e.style.opacity="0",window.__mfDustUntil=Date.now()+500,clearTimeout(window.__mfDustTimer),window.__mfDustTimer=setTimeout(function(){document.documentElement.classList.contains("monad-night")||(e.style.opacity="1")},2000)', 'e.style.transition="opacity .45s ease",e.style.opacity="0",window.__mfDustUntil=Date.now()+1000,clearTimeout(window.__mfDustTimer),window.__mfDustTimer=setTimeout(function(){document.documentElement.classList.contains("monad-night")||(e.style.transition="opacity 1s ease",e.style.opacity="1")},1000)'),
-           ('if(r){e.style.opacity="0";requestAnimationFrame(a);return}e.style.opacity="1",t.clearRect', 'if(r){e.style.transition="opacity .45s ease";e.style.opacity="0";requestAnimationFrame(a);return}e.style.transition="opacity 1s ease",e.style.opacity="1",t.clearRect'),
+           ("Dev only v48 (from v47): hero upper-interface stars stay fixed, do not fade on scroll; other night stars and Mars dust fade out while scrolling, stay hidden 1000ms after it stops, then fade in over 1000ms", "Dev only v49 (from v48): hero upper-interface stars stay fixed, do not fade on scroll; other night stars and Mars dust fade out over 750ms while scrolling, stay hidden 1000ms after it stops, then fade in over 1000ms"),
+           ("html.mf-night-stars-faded .monad-fall-stars{transition:opacity .45s ease;opacity:0!important}", "html.mf-night-stars-faded .monad-fall-stars{transition:opacity .75s ease;opacity:0!important}"),
+           ("html.monad-night.mf-night-stars-faded body:not(:has(.gmap2))::after{transition:opacity .45s ease;opacity:0}", "html.monad-night.mf-night-stars-faded body:not(:has(.gmap2))::after{transition:opacity .75s ease;opacity:0}"),
+           ("z-index:1;pointer-events:none;transition:opacity .45s ease", "z-index:1;pointer-events:none;transition:opacity .75s ease"),
           ]
           for old,new in reps:
               c=js.count(old)
               print('REPL_COUNT',c,old[:80])
               assert c==1, ('expected exactly one',old,c)
               js=js.replace(old,new)
+          old='e.style.transition="opacity .45s ease"'
+          c=js.count(old)
+          print('REPL_COUNT',c,old)
+          assert c==2, ('dust dynamic fade-out count',c)
+          js=js.replace(old,'e.style.transition="opacity .75s ease"')
           assert 'mf-night-stars-faded #heroStarCanvas' not in js, 'hero in faded selector'
           assert '#starCanvas,#heroStarCanvas' not in js, 'hero in transition selector'
-          assert "remove('mf-night-stars-faded');timer=null},1000)" in js, 'night 1000 missing'
-          assert "remove('mf-night-stars-faded');timer=null},2000)" not in js, 'night 2000 remains'
+          assert "remove('mf-night-stars-faded');timer=null},1000)" in js, 'night hold 1000 missing'
           assert '__mfDustUntil=Date.now()+1000' in js, 'dust hold 1000 missing'
-          assert '__mfDustUntil=Date.now()+500' not in js, 'dust hold 500 remains'
           assert js.count('transition:opacity 1s ease')==2, 'night fade-in 1s count'
           assert js.count('e.style.transition="opacity 1s ease"')==2, 'dust fade-in 1s count'
-          assert js.count('e.style.transition="opacity .45s ease"')==2, 'dust fade-out .45 count'
+          assert js.count('transition:opacity .75s ease')==3, 'fade-out .75 css count'
+          assert js.count('e.style.transition="opacity .75s ease"')==2, 'dust fade-out .75 count'
           assert '#8a5a3c' not in js, 'day grains appeared'
           for token in ('heroStarCanvas','nomadVinyl','mfVinyl','mfMarsDust'):
               assert js.count(token)==orig.count(token), ('token count changed',token)
-          open('js/main-v48.js','w',encoding='utf-8').write(js)
-          print('WROTE js/main-v48.js',len(js.encode('utf-8')),'bytes')
-          print('BUILD_V48_OK')
+          open('js/main-v49.js','w',encoding='utf-8').write(js)
+          print('WROTE js/main-v49.js',len(js.encode('utf-8')),'bytes')
+          print('BUILD_V49_OK')
           PY
-          node --check js/main-v48.js && echo JS_SYNTAX_OK
+          node --check js/main-v49.js && echo JS_SYNTAX_OK
       - name: Commit new numbered file
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add js/main-v48.js
+          git add js/main-v49.js
           git status --short
-          git commit -m "Dev only: main-v48 stars/dust hidden 1000ms then fade in 1000ms"
+          git commit -m "Dev only: main-v49 stars/dust fade out 750ms, hidden 1000ms, fade in 1000ms"
           git push
