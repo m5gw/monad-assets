@@ -8,4 +8,4 @@ main article,main div,main section:not(.monad-hero){background-color:var(--m-sur
 .monad-icon-social svg{display:block;width:100%;height:100%}
 .insta-cta .monad-icon-instagram{width:1.15em;height:1.15em}
 html.monad-qissatuna .oss-intro{position:relative;z-index:2;background:var(--seed-bg)}
-.post-body blockquote p{font-family:var(--cfg-font-poem)}.entry-content blockquote p{font-family:var(--cfg-font-poem)}
+.monad-hero p{font-family:var(--cfg-font-poem)}.post-body blockquote p{font-family:var(--cfg-font-poem)}.entry-content blockquote p{font-family:var(--cfg-font-poem)}
