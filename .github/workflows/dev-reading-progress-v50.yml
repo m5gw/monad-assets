@@ -1,0 +1,45 @@
+name: dev-reading-progress-v50
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/dev-reading-progress-v50.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v50 (dev only)
+        run: |
+          python3 - <<'PY'
+          import os, re
+          assert not os.path.exists('js/main-v50.js'), 'main-v50 exists'
+          js=open('js/main-v49.js',encoding='utf-8').read()
+          orig=js
+          assert 'mfReadProgress' not in js, 'progress already present in v49'
+          css=open('css/monad-v32.css',encoding='utf-8').read()
+          for pat in [r'\.post-body\{font-size:[^}]+\}', r'\.post-body h2\{[^}]+\}', r'\.post-body h3\{[^}]+\}', r'blockquote\{[^}]+\}']:
+              print('FONT_AUDIT', pat, re.findall(pat, css)[:4])
+          add=r'''
+          ;/* main-v50 dev only (from v49): restore article reading-progress bar. Root cause: v49/monad-v32/template contained no progress element or scroll handler at all. Self-contained, article pages only, RTL fill from right, uses theme accent vars so Mars day / Euphrates night both work. Dust, stars, vinyl and images untouched. */
+          (function(){if(window.__mfReadProgress)return;window.__mfReadProgress=1;function init(){if(!/\/\d{4}\/\d{2}\/[^\/]+\.html(?:[?#].*)?$/.test(location.pathname))return;var art=document.querySelector('.post-body')||document.querySelector('article');if(!art||document.getElementById('mfReadProgress'))return;var bar=document.createElement('div');bar.id='mfReadProgress';bar.setAttribute('aria-hidden','true');bar.style.cssText='position:fixed;top:0;left:0;right:0;height:4px;z-index:2147483000;pointer-events:none;background:rgba(127,127,127,.18)';var fill=document.createElement('div');fill.id='mfReadProgressFill';fill.style.cssText='height:100%;width:100%;transform:scaleX(0);transform-origin:right center;background:linear-gradient(to left,var(--m-accent,#b3542e),var(--m-title,#7c1d12));will-change:transform';bar.appendChild(fill);document.body.appendChild(bar);var ticking=false;function update(){ticking=false;var r=art.getBoundingClientRect();var vh=window.innerHeight||document.documentElement.clientHeight;var total=Math.max(1,r.height-vh);var done=Math.min(total,Math.max(0,-r.top));var p=done/total;fill.style.transform='scaleX('+p+')';bar.dataset.progress=p.toFixed(3);}function req(){if(!ticking){ticking=true;requestAnimationFrame(update);}}window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',req);window.addEventListener('load',req);update();setTimeout(update,600);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();})();
+          '''
+          js=js.rstrip()+"\n"+add.strip()+"\n"
+          for token in ('heroStarCanvas','nomadVinyl','mfVinyl','mfMarsDust','mfDust','starCanvas'):
+              assert js.count(token)==orig.count(token), ('token count changed',token,orig.count(token),js.count(token))
+              print('TOKEN_OK',token,js.count(token))
+          assert js.count('mfReadProgress')>=3
+          open('js/main-v50.js','w',encoding='utf-8').write(js)
+          print('WROTE js/main-v50.js',len(js.encode('utf-8')),'bytes')
+          print('BUILD_V50_OK')
+          PY
+          node --check js/main-v50.js && echo JS_SYNTAX_OK
+      - name: Commit new numbered file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/main-v50.js
+          git status --short
+          git commit -m "Dev only: main-v50 restore article reading-progress bar (missing in v49)"
+          git push
