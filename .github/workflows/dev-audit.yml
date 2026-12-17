@@ -1,4 +1,4 @@
-name: dev-fix-grains-vinyl
+name: dev-night-stars-fade-v46
 on:
   workflow_dispatch:
 permissions:
@@ -8,58 +8,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build main-v45 and monad-v32 (dev only)
+      - name: Build main-v46 (dev only)
         run: |
           python3 - <<'PY'
-          import os,re,sys
-          assert not os.path.exists('js/main-v45.js'), 'main-v45 exists'
-          assert not os.path.exists('css/monad-v32.css'), 'monad-v32 exists'
-          js=open('js/main-v44.js',encoding='utf-8').read()
-          old1='l.globalAlpha=w?h:.38*h,l.fillStyle=w?"#ffffff":"#8a5a3c",l.beginPath(),l.arc(p,v,f<.92?.6:1.2,0,7),l.fill()'
-          new1='w&&(l.globalAlpha=h,l.fillStyle="#ffffff",l.beginPath(),l.arc(p,v,f<.92?.6:1.2,0,7),l.fill())'
-          old2='t.globalAlpha=s?m:.55*m,t.fillStyle=s?"#ffd6c4":"#8a5a3c",t.beginPath(),t.arc(e.x,e.y,e.r,0,7),t.fill()'
-          new2='s&&(t.globalAlpha=m,t.fillStyle="#ffd6c4",t.beginPath(),t.arc(e.x,e.y,e.r,0,7),t.fill())'
-          for old,new in [(old1,new1),(old2,new2)]:
-            print('pattern count',js.count(old))
-            assert js.count(old)==1, old[:60]
-            js=js.replace(old,new)
-          assert '#8a5a3c' not in js, 'day grain colour remains'
+          import os
+          assert not os.path.exists('js/main-v46.js'), 'main-v46 exists'
+          js=open('js/main-v45.js',encoding='utf-8').read()
+          assert '#8a5a3c' not in js, 'day grain colour present'
           assert 'mfMarsDust' in js and '#b34a2e' in js, 'mars dust missing'
-          js='/* Dev only v45: day static grains removed at root - drawStars and mfFleeStars draw night stars only; Mars day dust unchanged. */\n'+js
-          open('js/main-v45.js','w',encoding='utf-8').write(js)
-          print('main-v45 bytes',len(js))
-          css=open('css/monad-v31.css',encoding='utf-8').read()
-          assert '@media(min-width:769px){#nomadVinyl{left:36px!important' in css, 'desktop fix missing'
-          def base(sel,s):
-            m=re.search(re.escape(sel)+r'\{[^}]*\}',s)
-            assert m, sel
-            return m.group(0)
-          for sel in ['#nomadVinyl','#vinylBadge','#songsBadge']:
-            print('BASE',base(sel,css)[:360])
-          for sel in ['#vinylBadge','#songsBadge']:
-            pat=re.escape(sel)+r'(\{[^}]*?left:)12px'
-            css,n=re.subn(pat,sel+r'\g<1>54px',css,count=1)
-            print(sel,'left fix',n)
-            assert n==1
-          def bottom(sel):
-            m=re.search(r'bottom:([^;]+)',base(sel,css))
-            assert m, sel
-            return m.group(1)
-          bv,b1,b2=bottom('#nomadVinyl'),bottom('#vinylBadge'),bottom('#songsBadge')
-          print('bottoms',bv,b1,b2)
-          mobile='\n/* Dev only v32: vinyl and badges one unit - mobile restores v30 geometry (badges centred on vinyl), desktop min-769 fix kept above. */\n@media(max-width:768px){#nomadVinyl{left:28px!important;bottom:'+bv+';width:64px!important;height:64px!important}#vinylBadge,#songsBadge{left:54px!important;transform:translateX(-50%)!important;max-width:106px!important;width:auto!important;white-space:nowrap!important}#vinylBadge{bottom:'+b1+'}#songsBadge{bottom:'+b2+'}}\n'
-          css=css.rstrip()+'\n'+mobile
-          assert '@media(max-width:768px)' in css and '@media(min-width:769px)' in css
-          open('css/monad-v32.css','w',encoding='utf-8').write(css)
-          print('monad-v32 bytes',len(css))
-          print(mobile)
+          assert 'mfFleeStars' in js and 'starCanvas' in js, 'night stars missing'
+          assert '__mfNightStarFade' not in js, 'fade already present'
+          block="""\n/* Dev only v46: Euphrates night stars mirror Mars dust - fade out while scrolling, back in 500ms after it stops. Day grains stay removed at root; vinyl geometry and monad-v32 unchanged. */\n;(function(){'use strict';if(window.__mfNightStarFade)return;window.__mfNightStarFade=1;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;var st=document.createElement('style');st.id='mfNightStarFadeStyle';st.textContent='#starCanvas,#heroStarCanvas,#mfFleeStars,#mfMeteors,.monad-fall-stars{transition:opacity .45s ease}html.monad-night body:not(:has(.gmap2))::after{transition:opacity .45s ease}html.mf-night-stars-faded #starCanvas,html.mf-night-stars-faded #heroStarCanvas,html.mf-night-stars-faded #mfFleeStars,html.mf-night-stars-faded #mfMeteors,html.mf-night-stars-faded .monad-fall-stars{opacity:0!important}html.monad-night.mf-night-stars-faded body:not(:has(.gmap2))::after{opacity:0}';(document.head||document.documentElement).appendChild(st);var timer=null;window.addEventListener('scroll',function(){if(!document.documentElement.classList.contains('monad-night'))return;document.documentElement.classList.add('mf-night-stars-faded');if(timer)clearTimeout(timer);timer=setTimeout(function(){document.documentElement.classList.remove('mf-night-stars-faded');timer=null},500)},{passive:true})})();\n"""
+          js=js.rstrip()+'\n'+block
+          open('js/main-v46.js','w',encoding='utf-8').write(js)
+          print('main-v46 bytes',len(js))
           PY
-          node --check js/main-v45.js && echo JS_SYNTAX_OK
-      - name: Commit new numbered files
+          node --check js/main-v46.js && echo JS_SYNTAX_OK
+      - name: Commit new numbered file
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add js/main-v45.js css/monad-v32.css
+          git add js/main-v46.js
           git status --short
-          git commit -m "Dev only: main-v45 monad-v32 day grains and mobile vinyl"
+          git commit -m "Dev only: main-v46 night stars scroll fade"
           git push
