@@ -1,0 +1,59 @@
+name: hail-purge-audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit dev only
+        run: |
+          python3 - <<'PY'
+          import re,urllib.request,pathlib,collections
+          print('=== REPO HAIL FILES ===')
+          for p in sorted(pathlib.Path('.').rglob('*')):
+              if p.is_file() and p.suffix in ('.css','.js','.html','.md','.json'):
+                  t=p.read_text(errors='ignore')
+                  n=len(re.findall(r'hail|elastic',t,re.I))
+                  if n: print(p,n)
+          print('=== LIVE CSS FONT-FAMILY DISTINCT ===')
+          for f in ['css/config-v8.css','css/vars-v20.css','css/monad-v28.css','css/maintenance-v2.css','css/galaxies-v3.css']:
+              t=pathlib.Path(f).read_text(errors='ignore')
+              print(f,'hail=',len(re.findall(r'hail|elastic',t,re.I)),'fontface=',t.count('@font-face'))
+              for d in sorted(set(re.findall(r'font-family\s*:\s*[^;}]+',t))): print(' ',d[:220])
+              for d in sorted(set(re.findall(r'--cfg-font-[a-z-]+\s*:\s*[^;}]+',t))): print(' ',d[:220])
+          print('=== MONAD LABEL RULES ===')
+          t=pathlib.Path('css/monad-v28.css').read_text(errors='ignore')
+          for sel,body in re.findall(r'([^{}]{0,300})\{([^{}]{0,500})\}',t):
+              if 'label' in sel.lower() and 'font' in body: print(sel.strip()[-220:],'=>',body.strip()[:220])
+          print('=== MONAD QUOTE RULES ===')
+          for sel,body in re.findall(r'([^{}]{0,300})\{([^{}]{0,500})\}',t):
+              if re.search(r'blockquote|quote|poem|verse',sel,re.I): print(sel.strip()[-220:],'=>',body.strip()[:220])
+          def get(u):
+              req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
+              return urllib.request.urlopen(req,timeout=30).read().decode('utf-8','ignore')
+          print('=== SITEMAP DEV ===')
+          sm=get('https://xmonadx.blogspot.com/sitemap.xml')
+          urls=re.findall(r'<loc>([^<]+)</loc>',sm)
+          print('urls',len(urls))
+          for u in urls:
+              try: h=get(u)
+              except Exception as e: print(u,'ERR',e); continue
+              hail=len(re.findall(r'hail|elastic',h,re.I))
+              bq=len(re.findall(r'<blockquote',h,re.I)); q=len(re.findall(r'<q[ >]',h,re.I))
+              cls=sorted(set(re.findall(r'class=["\'][^"\']*(?:quote|poem|verse)[^"\']*["\']',h,re.I)))[:6]
+              css=sorted(set(re.findall(r'(?:config|monad|vars|maintenance|galaxies)-v\d+\.css',h)))
+              print(u,'hail',hail,'bq',bq,'q',q,'css',css,'cls',cls)
+              if hail:
+                  for m in re.finditer(r'hail|elastic',h,re.I): print('  HAILCTX',re.sub(r'\s+',' ',h[max(0,m.start()-160):m.start()+160]))
+          print('=== VERSE CONTEXT ===')
+          h=get('https://xmonadx.blogspot.com/p/blog-page_12.html')
+          i=h.find('أتزعم')
+          print('idx',i)
+          if i>=0: print(re.sub(r'\s+',' ',h[max(0,i-900):i+500]))
+          print('=== HOME LABEL CTX ===')
+          h=get('https://xmonadx.blogspot.com/')
+          for m in list(re.finditer(r'/search/label/',h))[:3]: print(re.sub(r'\s+',' ',h[max(0,m.start()-220):m.start()+220]))
+          PY
