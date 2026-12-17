@@ -9,3 +9,4 @@ main article,main div,main section:not(.monad-hero){background-color:var(--m-sur
 .insta-cta .monad-icon-instagram{width:1.15em;height:1.15em}
 html.monad-qissatuna .oss-intro{position:relative;z-index:2;background:var(--seed-bg)}
 .monad-hero p{font-family:var(--cfg-font-poem)}.post-body blockquote p{font-family:var(--cfg-font-poem)}.entry-content blockquote p{font-family:var(--cfg-font-poem)}
+@media(min-width:769px){#nomadVinyl{left:36px!important;bottom:36px!important}#vinylBadge,#songsBadge{left:12px!important;transform:none!important;max-width:340px!important;width:max-content!important;white-space:normal!important}#vinylBadge{bottom:112px!important}#songsBadge{bottom:146px!important}}
