@@ -17,7 +17,7 @@ jobs:
           from pathlib import Path
           from fontTools.ttLib import TTFont
           SRC_PAGE='https://engage.moc.gov.sa/e/fonts/year-of-handcrafts/?lang=ar'
-          SRC_DL='https://bit.ly/Year-of-Handicrafts-font'
+          SRC_DL='https://bit.ly/year-of-handcrafts'
           req=urllib.request.Request(SRC_DL, headers={'User-Agent':'Mozilla/5.0'})
           with urllib.request.urlopen(req, timeout=60) as r:
               data=r.read(); final=r.geturl(); ctype=r.headers.get('Content-Type','')
