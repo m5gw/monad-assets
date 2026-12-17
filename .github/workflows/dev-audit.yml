@@ -1,35 +1,49 @@
-name: dev-audit-stars-dust-v47
+name: dev-hero-stars-fixed-v47
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
-  audit:
+  fix:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Audit star and dust layers (dev only)
+      - name: Build main-v47 (dev only)
         run: |
           python3 - <<'PY'
-          import glob,re
+          import os
+          assert not os.path.exists('js/main-v47.js'), 'main-v47 exists'
           js=open('js/main-v46.js',encoding='utf-8').read()
-          print('JS_BYTES',len(js))
-          for term in ['heroStarCanvas','mfFleeStars','mfMarsDust','mfMeteors','monad-fall-stars','starCanvas']:
-              idx=[m.start() for m in re.finditer(re.escape(term),js)]
-              print('TERM',term,'COUNT',len(idx),'IDX',idx[:12])
-              for i in idx[:5]:
-                  print('CTX',term,i,repr(js[max(0,i-450):i+750]))
-          for m in re.finditer(r',500\)',js):
-              i=m.start(); seg=js[max(0,i-1000):i+120]
-              if any(k in seg for k in ['Mars','mars','Dust','dust','faded','scroll']):
-                  print('TIMER500',i,repr(seg))
-          for path in sorted(glob.glob('css/monad-v32*')):
-              css=open(path,encoding='utf-8').read()
-              print('CSS',path,len(css))
-              for term in ['heroStarCanvas','mfFleeStars','mfMarsDust','mfMeteors','monad-fall-stars','starCanvas']:
-                  idx=[m.start() for m in re.finditer(re.escape(term),css)]
-                  print('CSSTERM',term,'COUNT',len(idx),'IDX',idx[:12])
-                  for i in idx[:4]:
-                      print('CSSCTX',term,i,repr(css[max(0,i-350):i+550]))
-          print('AUDIT_DONE')
+          assert '#8a5a3c' not in js, 'day grain colour present'
+          assert '#b34a2e' in js, 'mars dust missing'
+          reps=[
+           ("Dev only v46: Euphrates night stars mirror Mars dust - fade out while scrolling, back in 500ms after it stops.","Dev only v47 (from v46): hero upper-interface stars stay fixed, do not fade on scroll; other night stars and Mars dust fade while scrolling, back in 2000ms after it stops."),
+           ("'#starCanvas,#heroStarCanvas,#mfFleeStars,#mfMeteors,.monad-fall-stars{transition:opacity .45s ease}","'#starCanvas,#mfFleeStars,#mfMeteors,.monad-fall-stars{transition:opacity .45s ease}"),
+           ("html.mf-night-stars-faded #heroStarCanvas,",""),
+           ("remove('mf-night-stars-faded');timer=null},500)","remove('mf-night-stars-faded');timer=null},2000)"),
+           ('window.__mfDustTimer=setTimeout(function(){document.documentElement.classList.contains("monad-night")||(e.style.opacity="1")},500)','window.__mfDustTimer=setTimeout(function(){document.documentElement.classList.contains("monad-night")||(e.style.opacity="1")},2000)'),
+          ]
+          for old,new in reps:
+              c=js.count(old)
+              print('REPL_COUNT',c,old[:80])
+              assert c==1, ('expected exactly one',old,c)
+              js=js.replace(old,new)
+          assert 'mf-night-stars-faded #heroStarCanvas' not in js, 'hero still in faded selector'
+          assert '#starCanvas,#heroStarCanvas' not in js, 'hero still in transition selector'
+          assert "remove('mf-night-stars-faded');timer=null},2000)" in js, 'night 2000 missing'
+          assert 'e.style.opacity="1")},2000)' in js, 'dust 2000 missing'
+          assert '#8a5a3c' not in js, 'day grain colour returned'
+          assert '#b34a2e' in js, 'mars dust lost'
+          open('js/main-v47.js','w',encoding='utf-8').write(js)
+          print('main-v47 bytes',len(js))
+          print('BUILD_V47_OK')
           PY
+          node --check js/main-v47.js && echo JS_SYNTAX_OK
+      - name: Commit new numbered file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/main-v47.js
+          git status --short
+          git commit -m "Dev only: main-v47 hero stars fixed, stars and dust return in 2s"
+          git push
