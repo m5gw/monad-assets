@@ -1,3 +1,9 @@
+## 2026-12-17 - Year of Handcrafts for poem/quote lines (dev)
+
+- Hosted official MoC free-download font in fonts/ by Majd explicit decision after grey-area licence discussion.
+- config-v8.css: @font-face + --cfg-font-poem. monad-v28.css: poem/quote/blockquote selectors only; headings Fustat and body IBM Plex Sans Arabic unchanged.
+- Development only (xmonadx.blogspot.com) pending Majd phone check; production untouched.
+
 # سجل تغييرات فضاء موناد
 
 كل تعديل يُسجل هنا بتاريخه وسببه وطريقة الرجوع عنه.
