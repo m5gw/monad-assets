@@ -1,26 +1,27 @@
-name: hail-content-audit
+name: monad-v30-quotes
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
-  audit:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Audit live files and content contexts
+      - name: Build monad-v30 dev only
         run: |
           python3 - <<'PY'
-          import re,pathlib,urllib.request,json
-          for f in ['css/base-v10.css','css/vars-v20.css','css/config-v9.css','css/maintenance-v2.css','css/monad-v29.css','js/galaxies-v3.js','js/start.js','js/main-v39.js']:
-              p=pathlib.Path(f); t=p.read_text(errors='ignore') if p.exists() else ''
-              print(f,'exists',p.exists(),'hail',len(re.findall(r'hail|elastic',t,re.I)),'fonts',sorted(set(re.findall(r'font-family\s*:\s*[^;}]+',t)))[:8])
-          for kind in ['pages','posts']:
-              u=f'https://xmonadx.blogspot.com/feeds/{kind}/default?alt=json&max-results=50'
-              req=urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})
-              data=json.loads(urllib.request.urlopen(req,timeout=30).read().decode('utf-8','ignore'))
-              for e in data.get('feed',{}).get('entry',[]):
-                  title=e.get('title',{}).get('$t',''); c=e.get('content',{}).get('$t','')
-                  for m in re.finditer(r'hail|elastic',c,re.I):
-                      print('HAIL',kind,title,re.sub(r'\s+',' ',c[max(0,m.start()-220):m.start()+220]))
-                  for m in re.finditer('«',c):
-                      print('QUOTE',kind,title,re.sub(r'\s+',' ',c[max(0,m.start()-260):m.start()+180]))
+          import re,pathlib
+          t=pathlib.Path('css/monad-v29.css').read_text()
+          add="#monad-quote,#monad-quote *,.monad-q,.mh-poem,.mh-poem *,.athar-poem,.athar-poem *,.pullquote,.pullquote *,.entry-quote,.entry-quote *,.post-quote,.post-quote *,"
+          assert '.monad-quote,' in t and '#monad-quote' not in t
+          t=t.replace('.monad-quote,',add+'.monad-quote,',1)
+          assert not re.search(r'hail|elastic',t,re.I)
+          pathlib.Path('css/monad-v30.css').write_text(t)
+          print('monad-v30 bytes',len(t))
           PY
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add css/monad-v30.css
+          git commit -m "Dev only: Handcrafts for sidebar and poem quotes v30" || echo "nothing to commit"
+          git push
