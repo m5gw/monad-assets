@@ -1,43 +1,65 @@
-name: dev-audit
+name: dev-fix-grains-vinyl
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
-  audit:
+  fix:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Audit day grain layers
+      - name: Build main-v45 and monad-v32 (dev only)
         run: |
           python3 - <<'PY'
-          import os,re,urllib.request
-          terms=['starCanvas','heroStarCanvas','mfFleeStars','mfMarsDust','drawStars','createElement']
-          print('--- repo all files with terms (latest-ish only)')
-          for root,dirs,files in os.walk('.'):
-            dirs[:]=[d for d in dirs if d!='.git']
-            for f in sorted(files):
-              p=os.path.join(root,f)
-              if not re.search(r'(v3[0-9]|v4[0-9]|config|vars|base|galaxies|start|maintenance|preview)',p): continue
-              s=open(p,encoding='utf-8',errors='ignore').read()
-              c={t:s.count(t) for t in terms if s.count(t)}
-              if c: print(p,c)
-          req=urllib.request.Request('https://xmonadx.blogspot.com/',headers={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36'})
-          h=urllib.request.urlopen(req,timeout=30).read().decode('utf-8','ignore')
-          print('--- live html',len(h),'canvas',re.findall(r'<canvas[^>]*>',h))
-          for t in terms+['nomadVinyl','vinylBadge']:
-            print('html count',t,h.count(t))
-          assets=sorted(set(re.findall(r'cdn\.jsdelivr\.net/gh/m5gw/monad-assets@main/[^\"\' )]+',h)))
-          for a in assets: print('ASSET',a)
-          for a in assets:
-            if not a.endswith(('.js','.css')): continue
-            p=a.split('@main/')[1]
-            if not os.path.exists(p): print('missing local',p); continue
-            s=open(p,encoding='utf-8',errors='ignore').read()
-            c={t:s.count(t) for t in terms if s.count(t)}
-            print('LIVE',p,len(s),c)
-            if p.endswith('.css'):
-              for rule in s.split('}'):
-                if 'radial-gradient' in rule and ('body' in rule or '::before' in rule or '::after' in rule or 'star' in rule.lower()):
-                  print(' CSSRULE',rule.strip()[:420])
+          import os,re,sys
+          assert not os.path.exists('js/main-v45.js'), 'main-v45 exists'
+          assert not os.path.exists('css/monad-v32.css'), 'monad-v32 exists'
+          js=open('js/main-v44.js',encoding='utf-8').read()
+          old1='l.globalAlpha=w?h:.38*h,l.fillStyle=w?"#ffffff":"#8a5a3c",l.beginPath(),l.arc(p,v,f<.92?.6:1.2,0,7),l.fill()'
+          new1='w&&(l.globalAlpha=h,l.fillStyle="#ffffff",l.beginPath(),l.arc(p,v,f<.92?.6:1.2,0,7),l.fill())'
+          old2='t.globalAlpha=s?m:.55*m,t.fillStyle=s?"#ffd6c4":"#8a5a3c",t.beginPath(),t.arc(e.x,e.y,e.r,0,7),t.fill()'
+          new2='s&&(t.globalAlpha=m,t.fillStyle="#ffd6c4",t.beginPath(),t.arc(e.x,e.y,e.r,0,7),t.fill())'
+          for old,new in [(old1,new1),(old2,new2)]:
+            print('pattern count',js.count(old))
+            assert js.count(old)==1, old[:60]
+            js=js.replace(old,new)
+          assert '#8a5a3c' not in js, 'day grain colour remains'
+          assert 'mfMarsDust' in js and '#b34a2e' in js, 'mars dust missing'
+          js='/* Dev only v45: day static grains removed at root - drawStars and mfFleeStars draw night stars only; Mars day dust unchanged. */\n'+js
+          open('js/main-v45.js','w',encoding='utf-8').write(js)
+          print('main-v45 bytes',len(js))
+          css=open('css/monad-v31.css',encoding='utf-8').read()
+          assert '@media(min-width:769px){#nomadVinyl{left:36px!important' in css, 'desktop fix missing'
+          def base(sel,s):
+            m=re.search(re.escape(sel)+r'\{[^}]*\}',s)
+            assert m, sel
+            return m.group(0)
+          for sel in ['#nomadVinyl','#vinylBadge','#songsBadge']:
+            print('BASE',base(sel,css)[:360])
+          for sel in ['#vinylBadge','#songsBadge']:
+            pat=re.escape(sel)+r'(\{[^}]*?left:)12px'
+            css,n=re.subn(pat,sel+r'\g<1>54px',css,count=1)
+            print(sel,'left fix',n)
+            assert n==1
+          def bottom(sel):
+            m=re.search(r'bottom:([^;]+)',base(sel,css))
+            assert m, sel
+            return m.group(1)
+          bv,b1,b2=bottom('#nomadVinyl'),bottom('#vinylBadge'),bottom('#songsBadge')
+          print('bottoms',bv,b1,b2)
+          mobile='\n/* Dev only v32: vinyl and badges one unit - mobile restores v30 geometry (badges centred on vinyl), desktop min-769 fix kept above. */\n@media(max-width:768px){#nomadVinyl{left:28px!important;bottom:'+bv+';width:64px!important;height:64px!important}#vinylBadge,#songsBadge{left:54px!important;transform:translateX(-50%)!important;max-width:106px!important;width:auto!important;white-space:nowrap!important}#vinylBadge{bottom:'+b1+'}#songsBadge{bottom:'+b2+'}}\n'
+          css=css.rstrip()+'\n'+mobile
+          assert '@media(max-width:768px)' in css and '@media(min-width:769px)' in css
+          open('css/monad-v32.css','w',encoding='utf-8').write(css)
+          print('monad-v32 bytes',len(css))
+          print(mobile)
           PY
+          node --check js/main-v45.js && echo JS_SYNTAX_OK
+      - name: Commit new numbered files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/main-v45.js css/monad-v32.css
+          git status --short
+          git commit -m "Dev only: main-v45 monad-v32 day grains and mobile vinyl"
+          git push
