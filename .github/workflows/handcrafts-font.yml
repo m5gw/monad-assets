@@ -1,0 +1,128 @@
+name: handcrafts-font
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  host-font:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install font tools
+        run: pip install -q fonttools brotli
+      - name: Download official font, host it, generate CSS v8/v28
+        run: |
+          python3 - <<'PY'
+          import hashlib, io, os, re, shutil, urllib.request, zipfile
+          from pathlib import Path
+          from fontTools.ttLib import TTFont
+          SRC_PAGE='https://engage.moc.gov.sa/e/fonts/year-of-handcrafts/?lang=ar'
+          SRC_DL='https://bit.ly/Year-of-Handicrafts-font'
+          req=urllib.request.Request(SRC_DL, headers={'User-Agent':'Mozilla/5.0'})
+          with urllib.request.urlopen(req, timeout=60) as r:
+              data=r.read(); final=r.geturl(); ctype=r.headers.get('Content-Type','')
+          print('download', len(data), final, ctype, hashlib.sha256(data).hexdigest())
+          work=Path('/tmp/handcrafts'); shutil.rmtree(work, ignore_errors=True); work.mkdir(parents=True)
+          files=[]
+          if zipfile.is_zipfile(io.BytesIO(data)):
+              z=zipfile.ZipFile(io.BytesIO(data)); print('zip entries', z.namelist())
+              for n in z.namelist():
+                  if n.endswith('/'): continue
+                  p=work/Path(n).name; p.write_bytes(z.read(n)); files.append(p)
+          else:
+              ext='.ttf' if data[:4] in (b'\x00\x01\x00\x00',b'true') else '.otf' if data[:4]==b'OTTO' else '.woff2' if data[:4]==b'wOF2' else '.bin'
+              p=work/('YearOfHandcrafts'+ext); p.write_bytes(data); files.append(p)
+          fonts=[p for p in files if p.suffix.lower() in ('.ttf','.otf','.woff','.woff2')]
+          assert fonts, ('no font files', [str(p) for p in files])
+          def san(s): return re.sub(r'[^A-Za-z0-9._-]+','-',s).strip('-') or 'font'
+          def weight(p):
+              n=p.stem.lower()
+              for k,v in [('thin',100),('extralight',200),('ultralight',200),('light',300),('regular',400),('book',400),('normal',400),('medium',500),('semibold',600),('demibold',600),('bold',700),('extrabold',800),('black',900),('heavy',900)]:
+                  if k in n: return v
+              return 400
+          def score(p):
+              n=p.stem.lower(); s=abs(weight(p)-400)
+              if 'italic' in n or 'oblique' in n: s+=1000
+              if 'variable' in n or 'vf' in n: s-=50
+              return s
+          fonts.sort(key=score); primary=fonts[0]
+          out=Path('fonts'); orig=out/'year-of-handcrafts'; orig.mkdir(parents=True, exist_ok=True)
+          manifest=[]; faces=[]; seen=set()
+          for p in files:
+              if p.suffix.lower() in ('.txt','.md','.pdf') or 'license' in p.name.lower() or 'licence' in p.name.lower():
+                  shutil.copy2(p, orig/san(p.name))
+          for p in fonts:
+              shutil.copy2(p, orig/san(p.name))
+              stem=san(p.stem).lower(); woff=out/(stem+'.woff2')
+              if p.suffix.lower()=='.woff2': shutil.copy2(p, woff)
+              else:
+                  f=TTFont(str(p)); f.flavor='woff2'; f.save(str(woff))
+              f=TTFont(str(p))
+              names={}
+              for nid in (1,2,4,6,16,17):
+                  try: names[nid]=f['name'].getDebugName(nid)
+                  except Exception: pass
+              variable='fvar' in f
+              w='100 900' if variable else str(weight(p))
+              style='italic' if ('italic' in p.stem.lower() or 'oblique' in p.stem.lower()) else 'normal'
+              manifest.append(f"- original: fonts/year-of-handcrafts/{san(p.name)} ({p.stat().st_size} bytes, sha256 {hashlib.sha256(p.read_bytes()).hexdigest()})")
+              manifest.append(f"  web: fonts/{woff.name} ({woff.stat().st_size} bytes), weight {w}, style {style}, variable {variable}, names {names}")
+              key=(w,style)
+              if key not in seen:
+                  seen.add(key)
+                  src=f"url('../fonts/{woff.name}') format('woff2')"
+                  if p.suffix.lower() in ('.ttf','.otf'):
+                      fmt='truetype' if p.suffix.lower()=='.ttf' else 'opentype'
+                      src+=f",url('../fonts/year-of-handcrafts/{san(p.name)}') format('{fmt}')"
+                  faces.append("@font-face{font-family:'Year of Handcrafts';src:"+src+f";font-weight:{w};font-style:{style};font-display:swap}}")
+          # stable primary name for preload
+          primary_woff=out/(san(primary.stem).lower()+'.woff2')
+          shutil.copy2(primary_woff, out/'year-of-handcrafts.woff2')
+          if primary.suffix.lower() in ('.ttf','.otf'):
+              shutil.copy2(primary, out/('year-of-handcrafts'+primary.suffix.lower()))
+          # config-v8 from config-v7 (root settings)
+          cfg=Path('css/config-v7.css').read_text(encoding='utf-8')
+          assert "--cfg-font-title:'Fustat'" in cfg and "IBM Plex Sans Arabic" in cfg
+          cfg=cfg.replace('config-v7.css','config-v8.css').replace('config-v7','config-v8')
+          cfg=re.sub(r"(--cfg-font-body:[^;]+;)", r"\1\n  --cfg-font-poem:'Year of Handcrafts','Fustat',sans-serif;", cfg, count=1)
+          assert '--cfg-font-poem' in cfg
+          header=("/* Year of Handcrafts (poetic intro lines + quotes only). Official free download: "+SRC_PAGE+" via "+SRC_DL+". Hosted in this repo by Majd explicit decision 2026-12-17 after grey-area licence discussion. Headings stay Fustat; body stays IBM Plex Sans Arabic. Dev only until Majd phone check; production untouched. */\n"+'\n'.join(faces)+'\n')
+          Path('css/config-v8.css').write_text(header+cfg, encoding='utf-8')
+          # monad-v28 from monad-v27: change poem/quote/blockquote rules at root, no stacked overrides
+          css=Path('css/monad-v27.css').read_text(encoding='utf-8')
+          changed=[]
+          def repl(m):
+              sel, body=m.group(1), m.group(2); low=sel.lower()
+              if any(k in low for k in ('poem','quote','blockquote')) or sel.strip()=='.monad-hero p':
+                  if re.search(r'font-family\s*:', body):
+                      body=re.sub(r'font-family\s*:[^;}]+', 'font-family:var(--cfg-font-poem)', body)
+                  else:
+                      body='font-family:var(--cfg-font-poem);'+body
+                  changed.append(sel.strip())
+              return sel+'{'+body+'}'
+          css2=re.sub(r'([^{}]+)\{([^{}]*)\}', repl, css)
+          extra=[]
+          for sel in ['.monad-hero p','.post-body blockquote p','.entry-content blockquote p']:
+              if sel not in changed and sel not in css2:
+                  extra.append(sel+'{font-family:var(--cfg-font-poem)}'); changed.append(sel+' (added in monad-v28)')
+          if extra: css2=css2.rstrip()+'\n'+''.join(extra)+'\n'
+          assert changed, 'no poem/quote selectors changed'
+          assert not any(re.search(r'(^|[,\s])h[1-6]([,\s:{]|$)|post-title|widget-title', s) for s in changed), changed
+          css2=css2.replace('monad-v27','monad-v28')
+          Path('css/monad-v28.css').write_text(css2, encoding='utf-8')
+          pv=Path('preview.html'); t=pv.read_text(encoding='utf-8'); pv.write_text(t.replace('config-v7.css','config-v8.css').replace('monad-v27.css','monad-v28.css'), encoding='utf-8')
+          report=['# Year of Handcrafts font','',f'Source page: {SRC_PAGE}',f'Download button URL: {SRC_DL}',f'Resolved download: {final}',f'Download bytes: {len(data)}',f'Download sha256: {hashlib.sha256(data).hexdigest()}','', 'Hosted by Majd explicit decision on 2026-12-17 after the grey-area licence discussion.','Use: poetic intro lines and quotes only. Headings: Fustat. Body: IBM Plex Sans Arabic.','Scope: development site xmonadx.blogspot.com only until Majd phone check. Production majdonad.space untouched.','', '## Files']+manifest+['',f'Primary web file: fonts/year-of-handcrafts.woff2 (from {primary.name})','', '## Selectors changed in css/monad-v28.css']+[f'- {s}' for s in changed]+['','Config: css/config-v8.css defines @font-face and --cfg-font-poem.']
+          (out/'README.md').write_text('\n'.join(report)+'\n', encoding='utf-8')
+          ch=Path('CHANGELOG.md'); old=ch.read_text(encoding='utf-8')
+          entry='## 2026-12-17 - Year of Handcrafts for poem/quote lines (dev)\n\n- Hosted official MoC free-download font in fonts/ by Majd explicit decision after grey-area licence discussion.\n- config-v8.css: @font-face + --cfg-font-poem. monad-v28.css: poem/quote/blockquote selectors only; headings Fustat and body IBM Plex Sans Arabic unchanged.\n- Development only (xmonadx.blogspot.com) pending Majd phone check; production untouched.\n\n'
+          if 'Year of Handcrafts for poem/quote' not in old: ch.write_text(entry+old, encoding='utf-8')
+          print('changed selectors:', changed)
+          PY
+      - name: Commit hosted font and CSS
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fonts css/config-v8.css css/monad-v28.css preview.html CHANGELOG.md
+          git status --short
+          git diff --cached --stat
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "Host Year of Handcrafts font for poem/quote lines (config-v8, monad-v28)" && git push; fi
