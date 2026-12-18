@@ -1,0 +1,69 @@
+name: dev-build-v52
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v52.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build v52 v34
+        run: |
+          python3 - <<'PY'
+          import re,pathlib
+          js=pathlib.Path('js/main-v51.js').read_text(encoding='utf-8')
+          css=pathlib.Path('css/monad-v33.css').read_text(encoding='utf-8')
+          assert not pathlib.Path('js/main-v52.js').exists(), 'main-v52 exists'
+          assert not pathlib.Path('css/monad-v34.css').exists(), 'monad-v34 exists'
+          print('BEFORE',len(js),len(css),'cssFustat',css.count('Fustat'),'jsFustat',js.count('Fustat'))
+          js,n1=re.subn(r'(<div class="songs-now"><span>.*?</span>)<small>.*?</small>',r'\1',js,count=1)
+          assert n1==1, 'songs-now small markup not found'
+          js,n2=re.subn(r',a\.querySelector\("small"\)\.textContent=[^,;]+','',js,count=1)
+          assert n2==1, 'songs-now small update not found'
+          assert '<small>Nomad' not in js
+          js+=r'''
+          /* monad-v52: quote card guillemets + direct source */
+          (function(){
+          var q=document.getElementById('monad-quote');if(!q)return;
+          var cache={},busy=false;
+          function clean(s){return (s||'').replace(/[\u00ab\u00bb]/g,'').replace(/\s+/g,' ').trim();}
+          q.dataset.first=clean(q.textContent);
+          function wrap(){var t=clean(q.textContent);if(t&&q.textContent.trim()!=='\u00ab'+t+'\u00bb'){q.textContent='\u00ab'+t+'\u00bb';}return t;}
+          function isPost(h){try{return /^\/\d{4}\/\d{2}\/[^/]+\.html$/.test(new URL(h,location.href).pathname);}catch(e){return false;}}
+          function feed(query){return fetch('/feeds/posts/summary?alt=json&max-results=25&q='+encodeURIComponent(query)).then(function(r){return r.json();}).then(function(d){return (d.feed&&d.feed.entry)||[];});}
+          function alt(e){var l=(e.link||[]).filter(function(x){return x.rel==='alternate';})[0];return l?l.href:null;}
+          function resolve(){var t=wrap();if(!t)return Promise.resolve(null);if(cache[t]){if(q.href!==cache[t])q.href=cache[t];return Promise.resolve(cache[t]);}if(isPost(q.getAttribute('href')||'')){cache[t]=q.href;return Promise.resolve(q.href);}var title=q.getAttribute('data-title')||'';var tries=[];if(title&&t===q.dataset.first)tries.push(title);tries.push(t.split(' ').slice(0,7).join(' '));tries.push(t.split(' ').slice(0,4).join(' '));return tries.reduce(function(p,query){return p.then(function(found){if(found)return found;return feed(query).then(function(entries){var exact=entries.filter(function(e){return e.title&&e.title.$t===title;})[0];var hit=exact||entries[0];return hit?alt(hit):null;}).catch(function(){return null;});});},Promise.resolve(null)).then(function(href){if(href&&isPost(href)){cache[t]=href;q.href=href;return href;}return null;});}
+          new MutationObserver(function(){if(busy)return;busy=true;setTimeout(function(){wrap();resolve();busy=false;},30);}).observe(q,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['href']});
+          q.addEventListener('click',function(ev){if(isPost(q.getAttribute('href')||''))return;ev.preventDefault();resolve().then(function(href){location.href=href||q.href;});},true);
+          wrap();resolve();
+          })();
+          '''
+          pats=[r'\.insta-cta a',r'\.mh-btn',r'#monadSaveBtn',r'\.sg-lab',r'\.sg-send',r'sp-galbtn small',r'\.osl-key',r'\.gx-name',r'#songsBadge',r'mf-chip']
+          total=0
+          for p in pats:
+              css,n=re.subn(r'('+p+r'[^{}]*\{[^}]*?)font-family:\'Fustat\',sans-serif',r'\1font-family:var(--cfg-font-poem)',css)
+              print('CSSPAT',p,n);total+=n
+          assert total>=6, total
+          css,n3=re.subn(r'\.songs-now small\{[^}]*\}','',css)
+          assert n3==1, 'songs-now small css not found'
+          css,n4=re.subn(r'html\.monad-night #monad-quote','#monad-quote',css)
+          print('monad-quote night->all',n4)
+          css+='''
+          /* monad-v34: handwritten buttons/labels, Fustat headings only */
+          :root{--cfg-font-label:var(--cfg-font-poem)}
+          body button,body [role="button"],body input[type="button"],body input[type="submit"],body input[type="reset"],body label,body select,body summary,body [class*="btn"],body [class*="chip"],body [class*="label"],body [class*="-lab"],body #Stats1_totalCount,body #monadSearch .ms-star,body #monadWhere .mw-go,body #navbar a,body #vinylBadge,body #songsBadge,body .Label ul li a,body .author-info ul li a,body .monad-btn,body .contact-form-button,body .entry-category,body .entry-meta,body .error-page a,body .glabel,body .gstar,body .insta-cta a,body .label-name,body .loadmore a,body .monad-hero .mh-btn,body .mh-btn,body .more-link,body .nav-menu a,body .monad-navbar-nav,body .monad-nav-link,body .pagination-wrap a,body .post-category a,body .post-labels a,body .site-footer .Label ul li a,body .site-footer .LinkList ul li a,body #monadSaveBtn,body .sg .sg-lab,body .sg .sg-send,body .songs-controls .sp-galbtn small,body #qabwLock.osl .osl-key,body .gx-name,body .mh-meta,body .mf-chip,body .mw-go{font-family:var(--cfg-font-poem)!important}
+          #monad-quote,body .mh-quote{font-family:var(--cfg-font-poem)!important}
+          '''
+          assert css.count('{')==css.count('}'), (css.count('{'),css.count('}'))
+          pathlib.Path('js/main-v52.js').write_text(js,encoding='utf-8')
+          pathlib.Path('css/monad-v34.css').write_text(css,encoding='utf-8')
+          print('AFTER',len(js),len(css),'cssFustat',css.count('Fustat'),'ms-poem',js.count('ms-poem'),css.count('ms-poem'))
+          PY
+          node --check js/main-v52.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add js/main-v52.js css/monad-v34.css
+          git commit -m 'Dev v52/v34: handwritten buttons labels, remove duplicate song title, quote source'
+          git push origin HEAD:main
