@@ -1,0 +1,29 @@
+name: build-main-v81
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, 'Create build-main-v81')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build v81
+        run: |
+          python3 - << 'PY'
+          import json,re
+          js=open('js/main-v78.js',encoding='utf-8').read()
+          for m in re.finditer(r'b[12]\.textContent.{0,30}',js):print(repr(m.group(0)))
+          js2=re.sub(r"(b1\.textContent\s*=\s*['\"])\\u00bb",r'\g<1>'+chr(92)+'u00ab',js)
+          js2=re.sub(r"(b2\.textContent\s*=\s*['\"])\\u00ab",r'\g<1>'+chr(92)+'u00bb',js2)
+          js2=js2.replace("b1.textContent='»'","b1.textContent='«'").replace("b2.textContent='«'","b2.textContent='»'")
+          songs=json.load(open('songs.json',encoding='utf-8'));lst=songs if isinstance(songs,list) else songs.get('songs',[]);by={s['title']:s for s in lst};yid=by['Ya Man Hawa']['id']
+          js2=re.sub(r'("/2024/11/tafasil\.html":\s*")[^"]+(")',r'\g<1>'+yid+r'\g<2>',js2,count=1)
+          print('changed',js2!=js);assert js2!=js
+          open('js/main-v81.js','w',encoding='utf-8').write(js2)
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add js/main-v81.js
+          git commit -m 'Build main-v81 guillemets tafasil'
+          git push
