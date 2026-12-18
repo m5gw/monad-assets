@@ -1,0 +1,43 @@
+name: vars-v24-build
+on:
+  push:
+    paths:
+      - '.github/workflows/vars-v24-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build vars-v24
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          root = pathlib.Path('.')
+          v = (root/'css/vars-v23.css').read_text(encoding='utf-8')
+          v = v.replace('vars-v23', 'vars-v24')
+          v = v.replace('inset-inline-start:calc(clamp(28px,4vw,44px) + 60px)!important', 'inset-inline-start:calc(clamp(28px,4vw,44px) + 44px)!important')
+          v += '''
+          /* vars-v24: all banner icon centers on one horizontal line, every width */
+          .header-wrapper .monad-container{align-items:center!important}
+          #header-logo{align-self:center!important;height:44px!important;display:flex!important;align-items:center!important;margin-top:0!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
+          #monadMode{align-self:center!important;margin-top:0!important;margin-bottom:0!important}
+          #monadHeaderTools{top:50%!important;transform:translateY(-50%)!important}
+          button[aria-label^="\u0639\u062f\u062f \u0627\u0644\u0631\u0648\u0627\u062f"]{top:50%!important;transform:translateY(-50%)!important}
+          @media(max-width:767px){
+          .header-wrapper .monad-container{min-height:76px}
+          #monadMode{position:relative!important;min-height:44px!important}
+          #monadMode .mm-custom-light,#monadMode .mm-custom-dark,#monadMode .mm-day,#monadMode .mm-night{position:absolute!important;top:calc(100% + 1px);left:50%;transform:translateX(-50%);white-space:nowrap}
+          }
+          '''
+          (root/'css/vars-v24.css').write_text(v, encoding='utf-8')
+          print('vars-v24.css', len(v))
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "monad-build"
+          git config user.email "actions@users.noreply.github.com"
+          git add css/vars-v24.css
+          git diff --cached --quiet || git commit -m "vars-v24 banner centers on one line"
+          git push
