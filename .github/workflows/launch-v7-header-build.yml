@@ -25,6 +25,7 @@ jobs:
           @keyframes mlTwinkle{from{opacity:.12}to{opacity:.5}}
           .ml-orbit-wrap{position:relative;width:200px;height:200px;margin:-24px auto -20px;display:grid;place-items:center}
           .ml-orbit-wrap .ml-logo{width:72px;height:72px;margin:0;position:relative;z-index:2;transition:transform 1.4s ease}
+          .ml-orbit-wrap .ml-logo svg{width:72px;height:72px;display:block}
           #monad-launch.ml-open .ml-logo{transform:scale(1.07)}
           .ml-orbit-ring{position:absolute;inset:0;width:200px;height:200px;overflow:visible;z-index:1}
           .ml-orbit-ring ellipse{fill:none;stroke:var(--m-accent);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:.9;transition:stroke-dashoffset 2s ease .2s}
@@ -49,12 +50,13 @@ jobs:
           js = js.replace('launch-v6', 'launch-v7')
           js, n = re.subn(r'<div class="ml-galaxy".*?(?=<div class="ml-card">)', '', js, flags=re.S)
           assert n == 1, 'galaxy removal failed'
-          old = '<div class="ml-card">\'+logo+\'<p class="ml-line">'
+          old = '<div class="ml-card"><div class="ml-logo" aria-hidden="true">\'+logo+\'</div><p class="ml-line">'
           new = ('<div class="ml-card"><div class="ml-orbit-wrap">'
                  '<svg class="ml-orbit-ring" viewBox="0 0 200 200" aria-hidden="true">'
                  '<ellipse cx="100" cy="100" rx="86" ry="38" pathLength="100" transform="rotate(-18 100 100)"/></svg>'
                  '<span class="ml-orbit-stars" aria-hidden="true"></span>'
-                 '<span class="ml-runner" aria-hidden="true">\u2726</span>\'+logo+\'</div><p class="ml-line">')
+                 '<span class="ml-runner" aria-hidden="true">\u2726</span>'
+                 '<div class="ml-logo" aria-hidden="true">\'+logo+\'</div></div><p class="ml-line">')
           if old not in js:
               i = js.find('ml-card')
               raise SystemExit('card pattern missing: ' + js[max(0,i-160):i+220])
@@ -97,8 +99,6 @@ jobs:
           #monadHeaderTools .search-toggle svg,#monadHeaderTools .mobile-menu svg{width:30px!important;height:30px!important;display:block}
           }
           '''
-          # decode the escaped arabic in the aria-label selector
-          
           v = (root/'css/vars-v20.css').read_text(encoding='utf-8')
           v = v.replace('vars-v20', 'vars-v21') + header_css
           (root/'css/vars-v21.css').write_text(v, encoding='utf-8')
