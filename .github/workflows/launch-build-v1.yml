@@ -1,0 +1,93 @@
+name: launch-build-v1
+on:
+  push:
+    paths: ['.github/workflows/launch-build-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build launch-v1 from maintenance-v3 simplicity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          css=Path('css/maintenance-v3.css').read_text(encoding='utf-8')
+          css=css.replace('#monad-maintenance','#monad-launch').replace('.mm-','.ml-')
+          css_add=r'''
+          /* launch-v1: coral sunrise gate, no yellow, site mode vars only. */
+          #monad-launch{overflow:hidden}
+          #monad-launch .ml-sunrise{position:absolute;left:50%;bottom:-34vmin;width:72vmin;height:72vmin;border-radius:50%;transform:translateX(-50%) scale(.55);opacity:0;background:radial-gradient(circle,rgba(255,138,112,.95) 0%,rgba(255,111,97,.55) 38%,rgba(255,111,97,0) 72%);transition:opacity 1.6s ease,transform 1.6s ease;pointer-events:none}
+          #monad-launch .ml-gate{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,transparent,rgba(255,111,97,.08));transition:transform 1.4s cubic-bezier(.22,1,.36,1);pointer-events:none}
+          #monad-launch .ml-gate-r{right:0;border-left:1px solid var(--m-line)}
+          #monad-launch .ml-gate-l{left:0;border-right:1px solid var(--m-line);transform:scaleX(-1)}
+          #monad-launch.ml-open .ml-sunrise{opacity:1;transform:translateX(-50%) scale(1)}
+          #monad-launch.ml-open .ml-gate-r{transform:translateX(102%)}
+          #monad-launch.ml-open .ml-gate-l{transform:scaleX(-1) translateX(102%)}
+          #monad-launch.ml-open .ml-stars{opacity:0;transition:opacity 1.4s ease}
+          #monad-launch .ml-enter{display:none;margin-top:26px;padding:13px 34px;border-radius:999px;border:1.5px solid var(--m-accent);background:var(--m-accent);color:#fff;font-family:var(--cfg-font-body);font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 14px 34px rgba(255,111,97,.35);transition:transform .25s ease,opacity .25s ease}
+          #monad-launch .ml-enter:hover{transform:translateY(-2px)}
+          #monad-launch.ml-open .ml-enter{display:inline-block;animation:mlEnter .8s ease both}
+          #monad-launch.ml-open .ml-countdown{opacity:.45}
+          #monad-launch.ml-leaving{opacity:0;transition:opacity .7s ease}
+          @keyframes mlEnter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+          @media(max-width:640px){#monad-launch .ml-enter{font-size:16px;padding:12px 30px}}
+          @media(prefers-reduced-motion:reduce){#monad-launch .ml-sunrise,#monad-launch .ml-gate,#monad-launch .ml-enter{transition:none;animation:none}}
+          '''
+          js=r'''
+          /* launch-v1: maintenance transformed into a first-visit launch gate. Preview: ?launch-preview=1, end state: ?launch-preview=done. Public host auto-shows before launch to everyone, after launch once per new visitor for 20 days. */
+          (function(){
+          'use strict';
+          var LAUNCH=Date.parse('2026-12-19T11:02:10Z');
+          var WINDOW_END=LAUNCH+20*24*60*60*1000;
+          var KEY='monad-launch-seen-v1';
+          var params=new URLSearchParams(location.search);
+          var preview=params.get('launch-preview');
+          var isPublic=/(^|\.)majdonad\.space$/.test(location.hostname);
+          var now=Date.now();
+          var seen=false;try{seen=!!localStorage.getItem(KEY);}catch(e){}
+          var show=false;
+          if(preview==='1'||preview==='done')show=true;
+          else if(isPublic&&now<WINDOW_END&&(now<LAUNCH||!seen))show=true;
+          if(!show)return;
+          function build(){
+          if(document.getElementById('monad-launch'))return;
+          var old=document.getElementById('monad-maintenance');if(old)old.remove();
+          var o=document.createElement('div');o.id='monad-launch';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','صفحة إطلاق فضاء موناد');
+          var logo='<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter" stroke-linecap="square" aria-hidden="true"><path d="M20 20 H80 V80 H20 V42 H58 V62 H42"/></svg>';
+          o.innerHTML='<div class="ml-sunrise" aria-hidden="true"></div><div class="ml-gate ml-gate-r" aria-hidden="true"></div><div class="ml-gate ml-gate-l" aria-hidden="true"></div><div class="ml-stars" aria-hidden="true"></div><div class="ml-card"><div class="ml-logo" aria-hidden="true">'+logo+'</div><p class="ml-quote">أنا لا أبحث عن نجمة، أنا أبحث عن مدارٍ يشبهني.</p><div class="ml-countdown" dir="ltr" aria-label="العد التنازلي للإطلاق"><div class="ml-unit"><span class="ml-num" data-u="d">00</span><span class="ml-lab">يوم</span></div><span class="ml-sep">:</span><div class="ml-unit"><span class="ml-num" data-u="h">00</span><span class="ml-lab">ساعة</span></div><span class="ml-sep">:</span><div class="ml-unit"><span class="ml-num" data-u="m">00</span><span class="ml-lab">دقيقة</span></div><span class="ml-sep">:</span><div class="ml-unit"><span class="ml-num" data-u="s">00</span><span class="ml-lab">ثانية</span></div></div><button class="ml-enter" type="button">ادخل الموقع</button><a class="ml-insta" href="https://www.instagram.com/majdonad" target="_blank" rel="noopener" aria-label="إنستغرام مجد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg><span>@majdonad</span></a></div>';
+          document.body.appendChild(o);
+          document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
+          var stars=o.querySelector('.ml-stars');var symbols=['✦','✧','·','٭'];var colors=['#FF8A70','#FF6F61','var(--m-ink)'];
+          for(var i=0;i<70;i++){var s=document.createElement('span');s.className='ml-star';s.textContent=symbols[i%symbols.length];s.style.left=(Math.random()*100)+'%';s.style.fontSize=(7+Math.random()*13)+'px';s.style.color=colors[i%colors.length];s.style.animationDuration=(6+Math.random()*9)+'s';s.style.animationDelay=(-Math.random()*12)+'s';s.style.opacity=(0.35+Math.random()*0.65).toFixed(2);stars.appendChild(s);}
+          var quote=o.querySelector('.ml-quote');
+          function fitQuote(){if(!quote||!quote.parentElement)return;var max=quote.parentElement.clientWidth-8;var size=30;quote.style.fontSize=size+'px';var guard=0;while(quote.scrollWidth>max&&size>12&&guard++<80){size-=0.5;quote.style.fontSize=size+'px';}}
+          fitQuote();window.addEventListener('resize',fitQuote);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitQuote).catch(function(){});
+          var nums={};Array.prototype.forEach.call(o.querySelectorAll('.ml-num'),function(n){nums[n.getAttribute('data-u')]=n;});
+          function pad(n){return String(n).padStart(2,'0');}
+          var opened=false;
+          function openGate(){if(opened)return;opened=true;o.classList.add('ml-open');var b=o.querySelector('.ml-enter');if(b)b.focus({preventScroll:true});}
+          function tick(){var diff=preview==='done'?0:LAUNCH-Date.now();if(diff<=0){nums.d.textContent='00';nums.h.textContent='00';nums.m.textContent='00';nums.s.textContent='00';openGate();return;}var sec=Math.floor(diff/1000);nums.d.textContent=pad(Math.floor(sec/86400));nums.h.textContent=pad(Math.floor(sec%86400/3600));nums.m.textContent=pad(Math.floor(sec%3600/60));nums.s.textContent=pad(sec%60);setTimeout(tick,1000);}
+          tick();
+          o.querySelector('.ml-enter').addEventListener('click',function(){if(!preview){try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}o.classList.add('ml-leaving');document.documentElement.style.overflow='';document.body.style.overflow='';setTimeout(function(){o.remove();if(preview){try{var u=new URL(location.href);u.searchParams.delete('launch-preview');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(e){}}},720);});
+          }
+          if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
+          })();
+          '''
+          assert 'monad-launch-seen-v1' in js and '2026-12-19T11:02:10Z' in js
+          Path('css/launch-v1.css').write_text(css.rstrip()+'\n'+css_add.strip()+'\n',encoding='utf-8')
+          Path('js/launch-v1.js').write_text(js.strip()+'\n',encoding='utf-8')
+          print('built launch-v1 css/js')
+          PY
+          node --check js/launch-v1.js
+          grep -q 'monad-launch' css/launch-v1.css
+          grep -q 'launch-preview' js/launch-v1.js
+      - name: Commit launch-v1 files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add js/launch-v1.js css/launch-v1.css
+          git diff --cached --quiet || git commit -m 'Launch v1: first-visit gate with coral sunrise'
+          git push
