@@ -1,0 +1,35 @@
+name: dev-build-v68
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v68.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v68 and monad-v49 shell width tuning
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          css = pathlib.Path('css/monad-v48.css').read_text(encoding='utf-8')
+          # 1520px shell made sidebar-less pages stretch to ~1440px lines.
+          # Tune the shell to 1440px and cap the article panel itself at
+          # 1220px so text stays proportional on wide desktops.
+          css = css.replace('min(96vw,1520px)', 'min(94vw,1440px)')
+          css = css.replace('scale system v48', 'scale system v49')
+          css += "\n@media (min-width:992px){main article{max-width:min(1220px,100%)!important;margin-inline:auto!important}}\n"
+          pathlib.Path('css/monad-v49.css').write_text(css, encoding='utf-8')
+          js = pathlib.Path('js/main-v67.js').read_text(encoding='utf-8')
+          js = js.replace('m-scale-48', 'm-scale-49').replace('scale v48', 'scale v49')
+          pathlib.Path('js/main-v68.js').write_text(js, encoding='utf-8')
+          print('built css/monad-v49.css and js/main-v68.js')
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add css/monad-v49.css js/main-v68.js
+          git commit -m "dev: main-v68/monad-v49 shell width tuning" || echo "nothing to commit"
+          git push
