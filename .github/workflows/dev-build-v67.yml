@@ -1,0 +1,41 @@
+name: dev-build-v67
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v67.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v67 and monad-v48 scale refinements
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          css = pathlib.Path('css/monad-v47.css').read_text(encoding='utf-8')
+          # Narrow three broad scale rules so icon buttons, the floating
+          # vinyl and sidebar widget images keep their own proportions.
+          css = css.replace(
+            '.monad-btn,.btn,main button,aside button,footer button,input[type="submit"]',
+            '.monad-btn,.btn,main button[class*="btn"],aside button[class*="btn"],footer button[class*="btn"],input[type="submit"]')
+          css = css.replace(
+            'aside img,.sidebar img{width:clamp(76px,5vw,104px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:clamp(12px,1vw,18px)}',
+            '.PopularPosts .item-thumbnail img,.popular-posts .item-thumbnail img{width:clamp(76px,5vw,104px)!important;height:auto!important;aspect-ratio:1;object-fit:cover;border-radius:clamp(12px,1vw,18px)}')
+          css = css.replace(
+            '[class*="difffa"],[class*="player"]{max-width:min(100%,1040px);margin-inline:auto}\n            [class*="vinyl"]{width:clamp(300px,24vw,440px)!important;height:auto!important;max-width:88%!important}',
+            '#nomadVinyl img{width:clamp(72px,5vw,96px)!important;height:auto!important}')
+          css = css.replace('Monad responsive scale system v47', 'Monad responsive scale system v48')
+          pathlib.Path('css/monad-v48.css').write_text(css, encoding='utf-8')
+          js = pathlib.Path('js/main-v66.js').read_text(encoding='utf-8')
+          js = js.replace('m-scale-47', 'm-scale-48').replace('scale v47', 'scale v48')
+          pathlib.Path('js/main-v67.js').write_text(js, encoding='utf-8')
+          print('built css/monad-v48.css and js/main-v67.js')
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add css/monad-v48.css js/main-v67.js
+          git commit -m "dev: main-v67/monad-v48 responsive scale refinements" || echo "nothing to commit"
+          git push
