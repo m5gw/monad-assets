@@ -1,0 +1,40 @@
+name: dev-audit2-v65
+on:
+  push:
+    paths: ['.github/workflows/dev-audit2-v65.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit post body rules
+        run: |
+          python3 - <<'PY'
+          import re, urllib.request
+          css=open('css/monad-v45.css',encoding='utf-8').read()
+          req=urllib.request.Request('https://xmonadx.blogspot.com/2026/12/6.html',headers={'User-Agent':'Mozilla/5.0'})
+          html=urllib.request.urlopen(req,timeout=30).read().decode('utf-8','replace')
+          styles='\n'.join(re.findall(r'<style[^>]*>(.*?)</style>',html,re.S|re.I))
+          print('inline style len',len(styles),'external css len',len(css))
+          def rules(label,s):
+              s=re.sub(r'/\*.*?\*/','',s,flags=re.S)
+              n=0
+              for sel,body in re.findall(r'([^{}]+)\{([^{}]+)\}',s):
+                  sel=' '.join(sel.split())[-260:]
+                  if any(t in sel for t in ['.post-body','.entry-content','article p','.post p','.s1']) and any(t in body for t in ['font-size','line-height']):
+                      decl=';'.join(d.strip() for d in body.split(';') if any(t in d for t in ['font-size','line-height','font:']))
+                      print(label,'|',sel,'{',decl,'}')
+                      n+=1
+              print(label,'shown',n)
+          rules('EXT',css)
+          rules('INLINE',styles)
+          m=re.search(r"class='post-body[^>]*>(.*?)</div>\s*<div class='post-footer",html,re.S)
+          print('postbody found',bool(m))
+          if m:
+              frag=m.group(1)
+              print('frag len',len(frag))
+              print('tags',re.findall(r'<([a-zA-Z0-9]+)([^>]*)>',frag)[:25])
+              print(repr(frag[:1200]))
+          PY
