@@ -1,0 +1,23 @@
+name: probe3
+on: push
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: contains(github.event.head_commit.message, 'Create probe3')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        run: |
+          python3 - << 'PY'
+          import re,glob
+          for f in ['js/main-v72.js','css/monad-v53.css','css/vars-v24.css','css/launch-v10.css','js/launch-v10.js']:
+              try:s=open(f,encoding='utf-8').read()
+              except Exception as e:print(f,e);continue
+              print('===',f,len(s))
+              for term in ['من النصوص','mfRemain','reading','progress','«','»','\\/\\d','\\.html']:
+                  idx=[m.start() for m in re.finditer(re.escape(term),s)]
+                  print(term,len(idx))
+                  for i in idx[:8]:print(repr(s[max(0,i-180):i+260]))
+          PY
