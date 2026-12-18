@@ -1,0 +1,37 @@
+name: probe-songs
+on:
+  push:
+    paths:
+      - '.github/workflows/probe-songs.yml'
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe feed and player
+        run: |
+          python3 - <<'PY'
+          import json, re, html, urllib.request, pathlib
+          url='https://xmonadx.blogspot.com/feeds/posts/default?alt=json&max-results=50'
+          data=json.load(urllib.request.urlopen(url))
+          for e in data['feed'].get('entry',[]):
+              title=e['title']['$t']
+              link=[l['href'] for l in e['link'] if l['rel']=='alternate'][0]
+              body=html.unescape(re.sub(r'<[^>]+>',' ',e.get('content',{}).get('$t','')))
+              body=re.sub(r'\s+',' ',body).strip()
+              print('POST:',title)
+              print('URL:',link)
+              print('TEXT:',body[:420])
+              print('---')
+          js=pathlib.Path('js/main-v72.js').read_text(encoding='utf-8')
+          print('main-v72 size',len(js))
+          for kw in ['songs.json','mfRemain','reading','Audio','playlist','currentSong','monadCrossing','post-body','entry-content']:
+              idx=[m.start() for m in re.finditer(re.escape(kw),js)]
+              print('KW',kw,'count',len(idx))
+              for i in idx[:3]:
+                  print(js[max(0,i-260):i+420].replace('\n',' '))
+                  print('~~~')
+          st=pathlib.Path('js/start.js').read_text(encoding='utf-8')
+          print('start.js size',len(st))
+          print(st[:1500])
+          PY
