@@ -20,7 +20,7 @@ jobs:
           print('BEFORE',len(js),len(css),'cssFustat',css.count('Fustat'),'jsFustat',js.count('Fustat'))
           js,n1=re.subn(r'(<div class="songs-now"><span>.*?</span>)<small>.*?</small>',r'\1',js,count=1)
           assert n1==1, 'songs-now small markup not found'
-          js,n2=re.subn(r',a\.querySelector\("small"\)\.textContent=[^,;]+','',js,count=1)
+          js,n2=re.subn(r',a\.querySelector\("small"\)\.textContent=[\w.$]+','',js,count=1)
           assert n2==1, 'songs-now small update not found'
           assert '<small>Nomad' not in js
           js+=r'''
