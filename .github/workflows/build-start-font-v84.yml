@@ -11,16 +11,22 @@ jobs:
       - name: Build main-v84 and monad-v59
         run: |
           python3 - <<'PY'
+          import re
           js=open('js/main-v82.js',encoding='utf-8').read()
-          assert 'mfStartBar' not in js, 'start bar present in v82'
-          assert 'data-mf-start' not in js
+          assert 'mfStartBar' in js, 'start bar not found in v82'
           old=r'var h=a(".insta-cta"),p=/^\/\d{4}\/\d{2}\/[^/]+\.html$/.test(location.pathname),qq='
           new=r'var h=a(".insta-cta"),p=/^(\/\d{4}\/\d{2}\/[^/]+\.html|\/p\/blog-page_12\.html)$/.test(location.pathname),qq='
           assert js.count(old)==1, js.count(old)
           js=js.replace(old,new)
+          pat=r'function reading\(\)\{if\(location\.pathname!=="/p/blog-page_12\.html".*?\}function go\(\)\{fix\(\);reading\(\);\}'
+          js,n=re.subn(pat,'function go(){fix();}',js,flags=re.S)
+          assert n==1, n
+          assert js.count('/* guillemets+start reading v77 */')==1
+          js=js.replace('/* guillemets+start reading v77 */','/* guillemets v84: start-page progress bar and crossing capsule removed at root */')
+          assert 'mfStartBar' not in js
+          assert 'data-mf-start' not in js
           assert 'mfRemain' in js, 'article capsule missing'
           assert 'read-tools' in js
-          assert 'mfStartBar' not in js
           open('js/main-v84.js','w',encoding='utf-8').write(js)
           css=open('css/monad-v57.css',encoding='utf-8').read()
           assert 'mfStartBar' not in css, 'start bar css present in v57'
