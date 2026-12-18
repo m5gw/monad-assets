@@ -1,0 +1,25 @@
+name: probe5
+on: push
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: contains(github.event.head_commit.message, 'Create probe5')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        run: |
+          python3 - << 'PY'
+          import re
+          js=open('js/main-v74.js',encoding='utf-8').read()
+          for term in ['ضفّة هذا النص','mfRemain','monad-quote','blog-page_12','reading','progress']:
+              idx=[m.start() for m in re.finditer(re.escape(term),js)]
+              print('===',term,len(idx))
+              for i in idx[:4]:print(repr(js[max(0,i-350):i+650]))
+          css=open('css/monad-v55.css',encoding='utf-8').read()
+          for term in ['mfRemain','lawha-intro','monad-quote']:
+              idx=[m.start() for m in re.finditer(re.escape(term),css)]
+              print('CSS',term,len(idx))
+              for i in idx[:3]:print(repr(css[max(0,i-200):i+400]))
+          PY
