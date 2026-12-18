@@ -1,0 +1,36 @@
+name: probe2
+on:
+  push:
+    paths:
+      - '.github/workflows/probe2.yml'
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe player and reading bar
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+          js=pathlib.Path('js/main-v72.js').read_text(encoding='utf-8')
+          def ctx(kw,before=200,after=900,n=4):
+              idx=[m.start() for m in re.finditer(re.escape(kw),js)]
+              print('KW',kw,'count',len(idx))
+              for i in idx[:n]:
+                  print(js[max(0,i-before):i+after].replace('\n',' '))
+                  print('~~~')
+          ctx('songs.json',100,1400,1)
+          ctx('mfRemain',500,1100,4)
+          ctx('mfProgress',300,700,4)
+          ctx('progress',200,500,6)
+          ctx('\u0627\u0644\u0636\u0641',200,600,4)
+          ctx('loadVideoById',400,600,4)
+          ctx('cueVideoById',400,600,4)
+          css=pathlib.Path('css/monad-v53.css').read_text(encoding='utf-8')
+          for kw in ['mfRemain','mfProgress','progress']:
+              idx=[m.start() for m in re.finditer(re.escape(kw),css)]
+              print('CSS KW',kw,'count',len(idx))
+              for i in idx[:3]:
+                  print(css[max(0,i-200):i+700].replace('\n',' '))
+                  print('~~~')
+          PY
