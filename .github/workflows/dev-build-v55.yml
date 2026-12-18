@@ -1,0 +1,53 @@
+name: dev-build-v55
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v55.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v55 and monad-v37 (dev sidebar popular rows + handwritten quote)
+        run: |
+          python3 - <<'PY'
+          css=open('css/monad-v36.css').read()
+          assert 'v55 sidebar' not in css
+          css += r'''
+          /* v55 sidebar: popular rows never overlap in the swiped drawer / mobile sidebar;
+             root cause was #navbar a{white-space:nowrap} + fixed thumb/title flow */
+          #monad-quote{font-family:var(--cfg-font-poem)!important;font-size:clamp(1.18rem,4.6vw,1.38rem)!important;line-height:2!important;white-space:normal!important;overflow-wrap:break-word!important;display:block!important}
+          #monad-quote .mq-b{font-family:var(--cfg-font-body)!important;font-weight:700!important;color:var(--accent)!important;font-size:1.12em!important;padding-inline:.14em!important}
+          @media(max-width:991px){
+          body .PopularPosts .popular-posts ul{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;margin:0!important;padding:0!important}
+          body .PopularPosts .popular-posts li{display:flex!important;align-items:center!important;gap:12px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0 0 12px!important;overflow:visible!important;position:relative!important;float:none!important;clear:both!important}
+          body .PopularPosts .popular-posts li>*{position:relative!important;float:none!important;transform:none!important}
+          body .PopularPosts .post-thumb{flex:0 0 64px!important;width:64px!important;height:64px!important;max-width:64px!important;margin:0!important;overflow:hidden!important}
+          body .PopularPosts .post-thumb img{width:100%!important;height:100%!important;max-width:100%!important;object-fit:cover!important;display:block!important}
+          body .PopularPosts .item-title,body .PopularPosts .post-title{flex:1 1 auto!important;min-width:0!important;width:auto!important;max-width:100%!important;position:static!important;transform:none!important}
+          body .PopularPosts a,body #navbar .PopularPosts a,body #sidebar .PopularPosts a{white-space:normal!important;overflow-wrap:break-word!important;line-height:1.55!important}
+          body .PopularPosts li.monad-no-image .item-title,body .PopularPosts li.monad-no-image .post-title{flex:1 1 auto!important;min-width:0!important}
+          body #navbar #monad-quote,body #sidebar #monad-quote{white-space:normal!important;overflow-wrap:break-word!important;padding:0!important}
+          }
+          '''
+          open('css/monad-v37.css','w').write(css)
+          js=open('js/main-v54.js').read()
+          assert 'v55 quote brackets' not in js
+          assert 'monad-resume-done-v54' in js and 'monad-broken-card-v53' in js
+          js += r'''
+          /* v55 quote brackets: keep « » as visible accent spans around the handwritten text;
+             href/source resolution from v52 is preserved */
+          (function(){var q=document.getElementById('monad-quote');if(!q)return;function fix(){if(q.querySelector('.mq-b'))return;var t=(q.textContent||'').replace(/[\u00ab\u00bb]/g,'').trim();if(!t)return;q.innerHTML='';var a=document.createElement('span');a.className='mq-b';a.textContent='\u00ab';var b=document.createElement('span');b.className='mq-b';b.textContent='\u00bb';q.appendChild(a);q.appendChild(document.createTextNode(' '+t+' '));q.appendChild(b);}fix();if(window.MutationObserver){new MutationObserver(function(){fix();}).observe(q,{childList:true,characterData:true,subtree:true});}})();
+          '''
+          open('js/main-v55.js','w').write(js)
+          print('built', len(css), len(js))
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "m5gw"
+          git config user.email "actions@github.com"
+          git add css/monad-v37.css js/main-v55.js
+          git commit -m "dev v55: sidebar popular rows no overlap + handwritten quote brackets (main-v55/monad-v37)" || echo "nothing to commit"
+          git push
