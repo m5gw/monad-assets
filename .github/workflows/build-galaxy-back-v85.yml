@@ -11,14 +11,15 @@ jobs:
       - name: Build main-v85 and monad-v60
         run: |
           python3 - <<'PY'
-          import re
           js=open('js/main-v84.js',encoding='utf-8').read()
           assert 'mfBack' not in js
           assert 'mfStartBar' not in js
           new_u=r'''function U(){var seen={};o("#glinks .gstar").forEach(function(t){var k=t.href||t.textContent;if(seen[k])t.remove();else seen[k]=1});var n=o("#glinks .gstar"),a=n.length;if(!a)return;var r=document.getElementById("ginner");if(!r)return;var i=r.clientWidth||Math.min(innerWidth,900);var s=Math.max(18,Math.min(31,35-1.5*a)),l=Math.max(11,Math.min(14.5,15.5-.4*a)),c=Math.max(96,Math.min(150,4.4*s));var u=Math.max(2,Math.floor((i-16)/c));if(i<640)u=Math.min(u,3);if(u>a)u=a;var m=Math.ceil(a/u);var note=r.querySelector(".gsearch-note");var startY=i<640?232:168;if(note)startY=Math.max(startY,note.offsetTop+note.offsetHeight+22);var cells=[];for(var k=0;k<m*u;k++)cells.push(k);cells.sort(function(x,y){return g("cell"+x+"/"+a)-g("cell"+y+"/"+a)});var v=(i-16)/u,w=Math.max(70,Math.min(c-10,150,v-14));var items=n.map(function(t,idx){var cell=cells[idx],col=cell%u,row=Math.floor(cell/u);var p=g(t.href+"d");var fs=l*(.86+.26*p),gs=s*(.66+.58*p);t.style.width=w+"px";t.style.fontSize=fs.toFixed(1)+"px";t.style.setProperty("--gs",gs.toFixed(1)+"px");t.style.opacity=(.5+.5*p).toFixed(2);t.classList.toggle("gstar-far",p<.38);t.classList.toggle("gstar-near",p>.72);var chars=Math.max(6,Math.floor(w/(fs*.5)));var lines=Math.max(1,Math.ceil((t.textContent||"").trim().length/chars));var est=gs+8+lines*fs*1.45+4;return{el:t,col:col,row:row,h:Math.max(t.offsetHeight||0,est)}});var rowH=[];items.forEach(function(it){rowH[it.row]=Math.max(rowH[it.row]||0,it.h)});var rowTop=[],top=startY;for(var row=0;row<m;row++){rowTop[row]=top;top+=(rowH[row]||0)+18}items.forEach(function(it){var jx=i<640?0:(g(it.el.href+"x")-.5)*10;var x=8+it.col*v+(v-w)/2+jx;x=Math.max(4,Math.min(i-w-4,x));it.el.style.left=x+"px";it.el.style.top=rowTop[it.row]+"px"});r.style.minHeight=(top+8)+"px"}'''
-          pat=r'function U\(\)\{var e=o\("#glinks \.gstar"\).*?e\.classList\.toggle\("gstar-near",p>\.72\)\}\)\}\}\}function g\(e\)\{'
-          js,n=re.subn(pat,lambda m:new_u+'function g(e){',js,flags=re.S)
-          assert n==1,n
+          start=js.index('function U(){var e=o("#glinks .gstar")')
+          end=js.index('function g(e){for(var t=2166136261',start)
+          seg=js[start:end]
+          assert 'gstar-near' in seg and 500<len(seg)<4000,len(seg)
+          js=js[:start]+new_u+js[end:]
           back=r'''
           /* mfBack v85: back icon under the banner logo, whole site */
           (function(){function go(){var logo=document.getElementById("header-logo");if(!logo||document.getElementById("mfBack"))return;var wrap=document.createElement("div");wrap.id="mfLogoWrap";logo.parentNode.insertBefore(wrap,logo);wrap.appendChild(logo);var b=document.createElement("button");b.id="mfBack";b.type="button";b.title="رجوع إلى الصفحة السابقة";b.setAttribute("aria-label","رجوع إلى الصفحة السابقة");b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H6"/><path d="M13 5l7 7-7 7"/></svg>';b.addEventListener("click",function(){if(window.history.length>1)window.history.back();else window.location.href="/"});wrap.appendChild(b)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
