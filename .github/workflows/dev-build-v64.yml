@@ -1,0 +1,32 @@
+name: dev-build-v64
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v64.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build v64 lazy thumb fix
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          js=pathlib.Path('js/main-v63.js').read_text()
+          old="src.indexOf('data:image/gif')===0"
+          assert old in js
+          js=js.replace(old,"(src.indexOf('data:image/gif')===0&&!img.getAttribute('data-src')&&!img.getAttribute('data-original'))")
+          assert 'monad-resume-done-v54' in js and '5000' in js
+          pathlib.Path('js/main-v64.js').write_text(js)
+          css=pathlib.Path('css/monad-v44.css').read_text()
+          pathlib.Path('css/monad-v45.css').write_text(css)
+          print('ok v64')
+          PY
+      - name: Commit
+        run: |
+          git config user.name m5gw
+          git config user.email m5gw@users.noreply.github.com
+          git add js/main-v64.js css/monad-v45.css
+          git commit -m 'dev v64 lazy popular thumb fix' || echo 'nothing'
+          git push
