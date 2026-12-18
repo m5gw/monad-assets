@@ -1,0 +1,44 @@
+name: launch-v10-build
+on:
+  push:
+    paths:
+      - '.github/workflows/launch-v10-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build launch-v10
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          root=pathlib.Path('.')
+          css=(root/'css/launch-v9.css').read_text(encoding='utf-8').replace('launch-v9','launch-v10')
+          css+='''
+          /* launch-v10: falling stars always + unified enter/instagram buttons */
+          .ml-fall-star{position:absolute;top:-4vh;z-index:0;pointer-events:none;line-height:1;opacity:.75;animation-name:mlFall;animation-timing-function:linear;animation-iteration-count:infinite}
+          @keyframes mlFall{from{transform:translateY(0) rotate(0deg)}to{transform:translateY(112vh) rotate(160deg)}}
+          #monad-launch .ml-enter,#monad-launch .ml-ig{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px;width:178px;min-width:178px;height:52px;min-height:52px;padding:0 22px!important;margin:6px;box-sizing:border-box;font-family:inherit;font-size:16px!important;font-weight:700!important;line-height:1!important;text-align:center;vertical-align:middle;border-radius:999px}
+          #monad-launch .ml-ig svg{width:20px;height:20px;flex:0 0 auto}
+          @media(max-width:480px){#monad-launch .ml-enter,#monad-launch .ml-ig{width:158px;min-width:158px;height:50px;min-height:50px;padding:0 16px!important;font-size:15px!important}}
+          @media(prefers-reduced-motion:reduce){.ml-fall-star{animation:none}}
+          '''
+          (root/'css/launch-v10.css').write_text(css,encoding='utf-8')
+          js=(root/'js/launch-v9.js').read_text(encoding='utf-8').replace('launch-v9','launch-v10')
+          fall="""for(var k=0;k<46;k++){var f=document.createElement('span');f.className='ml-fall-star';f.textContent=['\\u2726','\\u2727','\\u00b7','\\u2022'][k%4];f.style.left=(Math.random()*100)+'%';f.style.fontSize=(7+Math.random()*11)+'px';f.style.color=['#FF8A70','#FF6F61','var(--ml-teal)','var(--m-ink)'][k%4];f.style.opacity=(0.35+Math.random()*0.6).toFixed(2);f.style.animationDuration=(7+Math.random()*9)+'s';f.style.animationDelay=(-Math.random()*14)+'s';o.appendChild(f);}"""
+          anchor="o.appendChild(b);}"
+          assert anchor in js
+          js=js.replace(anchor,anchor+fall,1)
+          assert 'ml-fall-star' in js
+          (root/'js/launch-v10.js').write_text(js,encoding='utf-8')
+          print('launch-v10',len(css),len(js))
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "monad-build"
+          git config user.email "actions@users.noreply.github.com"
+          git add css/launch-v10.css js/launch-v10.js
+          git diff --cached --quiet || git commit -m "launch-v10 falling stars + unified buttons"
+          git push
