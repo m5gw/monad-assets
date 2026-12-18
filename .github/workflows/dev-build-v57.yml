@@ -1,0 +1,45 @@
+name: dev-build-v57
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v57.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build v57 fit hardening
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          main = Path('js/main-v56.js').read_text(encoding='utf-8')
+          maint = Path('js/maintenance-v2.js').read_text(encoding='utf-8')
+          assert '2026-12-19T11:02:10Z' in maint, 'countdown end changed'
+          old_fit = "function fit(){if(!q.clientWidth)return;var size=14;q.style.fontSize=size+'px';var guard=0;while(size>8.5&&q.scrollWidth>q.clientWidth&&guard++<40){size-=0.5;q.style.fontSize=size+'px';}}"
+          new_fit = "function fit(){if(!q.clientWidth)return;var size=14;q.style.fontSize=size+'px';var guard=0;function w(){var r=document.createRange();r.selectNodeContents(q);return r.getBoundingClientRect().width;}while(size>8&&w()>q.clientWidth-2&&guard++<48){size-=0.5;q.style.fontSize=size+'px';}}"
+          assert old_fit in main
+          main = main.replace(old_fit, new_fit)
+          old_init = 'setQuote(curated[0].text,curated[0].title,curated[0].href);'
+          assert old_init in main
+          main = main.replace(old_init, "q.textContent='';q.style.opacity='0';q.style.transition='opacity .35s ease';")
+          old_reveal = 'fit();if(window.requestAnimationFrame)requestAnimationFrame(fit);}'
+          assert main.count(old_reveal) == 1
+          main = main.replace(old_reveal, "fit();q.style.opacity='1';if(window.requestAnimationFrame)requestAnimationFrame(fit);}")
+          old_mfit = "function fit(line){if(!line||!line.clientWidth)return;var base=parseFloat(line.getAttribute('data-mm-base')||'0');if(!base){base=parseFloat(getComputedStyle(line).fontSize)||12.375;line.setAttribute('data-mm-base',base);}var size=base;line.style.fontSize=size+'px';var guard=0;while(size>8&&line.scrollWidth>line.clientWidth&&guard++<48){size-=0.25;line.style.fontSize=size+'px';}}"
+          new_mfit = "function fit(line){if(!line||!line.clientWidth)return;var base=parseFloat(line.getAttribute('data-mm-base')||'0');if(!base){base=parseFloat(getComputedStyle(line).fontSize)||12.375;line.setAttribute('data-mm-base',base);}var size=base;line.style.fontSize=size+'px';var guard=0;function w(){var r=document.createRange();r.selectNodeContents(line);return r.getBoundingClientRect().width;}while(size>7&&w()>line.clientWidth-2&&guard++<60){size-=0.25;line.style.fontSize=size+'px';}}"
+          assert old_mfit in maint
+          maint = maint.replace(old_mfit, new_mfit)
+          Path('js/main-v57.js').write_text(main, encoding='utf-8')
+          Path('js/maintenance-v3.js').write_text(maint, encoding='utf-8')
+          print('v57 ok, countdown end preserved')
+          PY
+          node --check js/main-v57.js
+          node --check js/maintenance-v3.js
+          grep -q '2026-12-19T11:02:10Z' js/maintenance-v3.js
+          git config user.name 'm5gw'
+          git config user.email 'actions@github.com'
+          git add js/main-v57.js js/maintenance-v3.js
+          git commit -m 'v57: range-measured one-line fit, no fixed quote flash'
+          git push
