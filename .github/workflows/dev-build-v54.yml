@@ -1,0 +1,49 @@
+name: dev-build-v54
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v54.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v54 and monad-v36 from v53 and v35
+        run: |
+          python3 - <<'PY'
+          import os
+          assert not os.path.exists('js/main-v54.js')
+          assert not os.path.exists('css/monad-v36.css')
+          js = open('js/main-v53.js', encoding='utf-8').read()
+          css = open('css/monad-v35.css', encoding='utf-8').read()
+          assert 'monad-resume-done-v54' not in js
+          reps = [
+            (r'''function l(){var n=document.getElementById("monadWhere");if(n&&n.remove(),"/"===location.pathname){''',
+             r'''function _purgeFinishedResume(){try{var _l=JSON.parse(e("monadLast")||"null");if(_l&&"number"==typeof _l.ratio&&_l.ratio>=.98)localStorage.removeItem("monadLast")}catch(_e){}try{var _p=JSON.parse(e("monadPositions")||"{}"),_c=!1;Object.keys(_p).forEach(function(k){if(_p[k]&&"number"==typeof _p[k].ratio&&_p[k].ratio>=.98){delete _p[k];_c=!0}});if(_c)e("monadPositions",JSON.stringify(_p))}catch(_e){}}function l(){_purgeFinishedResume();var n=document.getElementById("monadWhere");if(n&&n.remove(),"/"===location.pathname){'''),
+            (r'''[R,S,F,D,o,s,l,N,P,c,O]''',
+             r'''[R,S,F,D,_purgeFinishedResume,o,s,l,N,P,c,O]'''),
+            (r'''function i(){var n=Date.now();if(!(n-r<800)&&(r=n,t("main article.post .post-body")&&L())){var a=document.documentElement.scrollHeight-innerHeight,o=a>0?Math.min(1,scrollY/a):0,i=t("main h1");e("monadLast",JSON.stringify({path:location.pathname,title:i?i.textContent.trim():document.title,ratio:o,at:n}))}}''',
+             r'''function i(){var n=Date.now();if(t("main article.post .post-body")&&L()){var a=document.documentElement.scrollHeight-innerHeight,o=a>0?Math.min(1,scrollY/a):0;if(o>=.98){try{var _l=JSON.parse(e("monadLast")||"null");if(_l&&_l.path===location.pathname)localStorage.removeItem("monadLast")}catch(_e){}r=n;return}if(n-r<800)return;r=n;var i=t("main h1");e("monadLast",JSON.stringify({path:location.pathname,title:i?i.textContent.trim():document.title,ratio:o,at:n}))}}'''),
+            (r'''window.addEventListener("scroll",function(){var t=Date.now();if(!(t-n<900)&&W()){n=t;var a={};try{a=JSON.parse(e("monadPositions")||"{}")}catch(e){}a[location.pathname]={ratio:V(),title:z(),at:t};''',
+             r'''window.addEventListener("scroll",function(){var t=Date.now();if(W()&&V()>=.98){var a={};try{a=JSON.parse(e("monadPositions")||"{}")}catch(e){}if(a[location.pathname]){delete a[location.pathname];e("monadPositions",JSON.stringify(a))}return}if(!(t-n<900)&&W()){n=t;var a={};try{a=JSON.parse(e("monadPositions")||"{}")}catch(e){}a[location.pathname]={ratio:V(),title:z(),at:t};'''),
+            (r'''i&&"string"==typeof i.path&&/^\/\d{4}\/\d{2}\/[^\s"'<>]+\.html$/.test(i.path)&&(!s||(i.at||0)>(s.at||0))''',
+             r'''i&&"string"==typeof i.path&&/^\/\d{4}\/\d{2}\/[^\s"'<>]+\.html$/.test(i.path)&&!("number"==typeof i.ratio&&i.ratio>=.98)&&(!s||(i.at||0)>(s.at||0))'''),
+          ]
+          for old, new in reps:
+              assert js.count(old) == 1, old[:90]
+              js = js.replace(old, new)
+          new_js = '/* monad-resume-done-v54: >=98% is finished; not saved as a resume point, and stored finished points are purged on read. */\n' + js
+          new_css = css.rstrip() + '\n/* monad-resume-done-v36: no visual change; pairs with main-v54. */\n'
+          assert new_js.count('_purgeFinishedResume') >= 3
+          assert new_js.count('>=.98') >= 4
+          open('js/main-v54.js', 'w', encoding='utf-8').write(new_js)
+          open('css/monad-v36.css', 'w', encoding='utf-8').write(new_css)
+          print('built main-v54.js', len(new_js), 'monad-v36.css', len(new_css))
+          PY
+          node --check js/main-v54.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add js/main-v54.js css/monad-v36.css
+          git commit -m 'Dev v54/v36: finished articles leave no resume card'
+          git push
