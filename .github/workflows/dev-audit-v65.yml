@@ -1,0 +1,31 @@
+name: dev-audit-v65
+on:
+  push:
+    paths: ['.github/workflows/dev-audit-v65.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit reading font logic
+        run: |
+          python3 - <<'PY'
+          import os, re, urllib.request
+          js=open('js/main-v64.js',encoding='utf-8').read()
+          css=open('css/monad-v45.css',encoding='utf-8').read()
+          print('SIZES',len(js),len(css),'v65exists',os.path.exists('js/main-v65.js'),'v46exists',os.path.exists('css/monad-v46.css'))
+          def ctx(label,s,terms,before=350,after=650,limit=4):
+              for term in terms:
+                  hits=[m.start() for m in re.finditer(re.escape(term),s)]
+                  print('\n==',label,repr(term),'hits',len(hits))
+                  for i in hits[:limit]:
+                      print(repr(s[max(0,i-before):i+after].replace('\n',' ')))
+          ctx('JS',js,['monad-fs','font-inc','font-dec','readbar','reading','lineHeight','post-body','تكبير الخط','monadFont','fontSize','--fs','read-progress','progress'])
+          ctx('CSS',css,['monad-fs','font-inc','.post-body{','.post-body p','readbar'],before=200,after=500,limit=6)
+          req=urllib.request.Request('https://xmonadx.blogspot.com/2026/12/6.html',headers={'User-Agent':'Mozilla/5.0'})
+          html=urllib.request.urlopen(req,timeout=30).read().decode('utf-8','replace')
+          print('\nHTML len',len(html))
+          ctx('HTML',html,['main-v64','monad-v45','font-inc','monad-fs','readbar','تكبير الخط'],before=500,after=900,limit=3)
+          PY
