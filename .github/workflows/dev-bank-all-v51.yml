@@ -31,7 +31,7 @@ jobs:
           ('}else{var k="songs"===s?i:r;l!==k&&g?A(d?"playing":u?"loading":"idle"):l!==k&&(l=k,window.MonadRadio.playlist=l,c>=l.length||l===r&&0!==c?N(0,u||d):A(d?"playing":u?"loading":"idle"))}', '}else{l!==i&&(l=i,window.MonadRadio.playlist=l,c>=l.length?N(0,u||d):A(d?"playing":u?"loading":"idle"))}'),
           ('function T(){S.setAttribute("aria-pressed","nomad"===s?"true":"false"),M.setAttribute("aria-pressed","songs"===s?"true":"false")}function _(e){g=!1,s=e;try{localStorage.setItem("monadRadioMode",e)}catch(e){}T()}', ''),
           ('radio:"monadRadioMode",', ''),
-          ('"nomad"!==t.radio&&"songs"!==t.radio||(e(E.radio,t.radio),n++);', ''),
+          (',"nomad"!==t.radio&&"songs"!==t.radio||(e(E.radio,t.radio),n++);', ';'),
           ]
           for old, new in pairs:
               assert js.count(old) == 1, (js.count(old), old[:90])
