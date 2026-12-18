@@ -1,0 +1,38 @@
+name: build-start-reading-v83
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, 'Create build-start-reading-v83')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build main v83 and monad v58
+        run: |
+          python3 - << 'PY'
+          import re
+          js=open('js/main-v82.js',encoding='utf-8').read()
+          new=r'''var mfStartTimer=0,mfStartBound=0,mfStartWords=0;function mfStartUpd(){if(location.pathname!=='/p/blog-page_12.html')return;var bar=document.getElementById('mfStartBar'),cap=document.getElementById('mfRemain');if(!bar||!cap)return;var max=document.documentElement.scrollHeight-window.innerHeight,ratio=max>0?Math.min(1,Math.max(0,window.scrollY/max)):0;bar.style.width=(ratio*100)+'%';var left=Math.max(1,mfStartWords/170)*(1-ratio),done=max-window.scrollY<=24,text=done?'\u0623\u0646\u0647\u064a\u062a \u0627\u0644\u0639\u0628\u0648\u0631 \u0628\u0646\u062c\u0627\u062d \u2728':left<.6?'\u0623\u0648\u0634\u0643\u062a\u064e \u0639\u0644\u0649 \u0627\u0644\u0636\u0641\u0651\u0629 \u0627\u0644\u0623\u062e\u0631\u0649 \u2726':'\ud83c\udf0a \u0628\u0642\u064a \u0646\u062d\u0648 '+Math.max(1,Math.round(left))+' \u062f\u0642\u064a\u0642\u0629 \u0645\u0646 \u0627\u0644\u0639\u0628\u0648\u0631';if(cap.textContent!==text)cap.textContent=text;clearTimeout(mfStartTimer);cap.classList.remove('mf-idle');if(!done)mfStartTimer=setTimeout(function(){if(document.documentElement.scrollHeight-(window.scrollY+window.innerHeight)>24)cap.classList.add('mf-idle')},2500)}function reading(){var bar=document.getElementById('mfStartBar'),cap=document.getElementById('mfRemain');if(location.pathname!=='/p/blog-page_12.html'){if(bar)bar.remove();if(cap&&cap.getAttribute('data-mf-start'))cap.remove();return}var body=document.querySelector('.post-body');if(!body)return;mfStartWords=(body.textContent||'').trim().split(/\s+/).filter(Boolean).length;if(!bar){bar=document.createElement('div');bar.id='mfStartBar';bar.setAttribute('aria-hidden','true');document.body.appendChild(bar)}bar.removeAttribute('style');if(!cap){cap=document.createElement('div');cap.id='mfRemain';document.body.appendChild(cap)}cap.removeAttribute('style');cap.setAttribute('data-mf-start','1');cap.setAttribute('aria-live','off');if(!mfStartBound){mfStartBound=1;window.addEventListener('scroll',mfStartUpd,{passive:true});window.addEventListener('resize',mfStartUpd)}mfStartUpd()}function go(){fix();reading();document.addEventListener('monad:init',function(){setTimeout(reading,0)});window.addEventListener('popstate',function(){setTimeout(reading,60)})}'''
+          pattern=r"function reading\(\)\{if\(location\.pathname!=='/p/blog-page_12\.html'\)return;.*?function go\(\)\{fix\(\);reading\(\);\}"
+          js2,count=re.subn(pattern,lambda m:new,js,count=1,flags=re.S)
+          print('reading replacements',count)
+          assert count==1
+          assert 'data-mf-start' in js2 and 'mfStartUpd' in js2
+          open('js/main-v83.js','w',encoding='utf-8').write(js2)
+          css=open('css/monad-v57.css',encoding='utf-8').read()
+          add=r'''
+          /* start reading v58: top bar and article-style capsule, both modes, mobile safe */
+          #mfStartBar{position:fixed;top:0;right:0;height:4px;width:0;z-index:2147483647;background:linear-gradient(90deg,#e8836b,#2ec4b6);pointer-events:none}
+          #mfRemain[data-mf-start]{left:auto;transform:none;max-width:calc(100vw - 24px);box-sizing:border-box}
+          @media (max-width:640px){#mfStartBar{height:4px}#mfRemain[data-mf-start]{right:10px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:calc(100vw - 20px);font-size:12px;padding:7px 12px}}
+          '''
+          assert '#mfStartBar' not in css
+          open('css/monad-v58.css','w',encoding='utf-8').write(css.rstrip()+'\n'+add)
+          print('built main-v83 and monad-v58')
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add js/main-v83.js css/monad-v58.css
+          git commit -m 'Build main-v83 monad-v58 start reading bar capsule'
+          git push
