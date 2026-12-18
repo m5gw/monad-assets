@@ -1,0 +1,32 @@
+name: dev-build-v63
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v63.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build v63 popular thumbs fix
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          js=pathlib.Path('js/main-v62.js').read_text()
+          js=js.replace("li.querySelector('.item-thumbnail img, .post-thumb img, img')","li.querySelector('.post-thumb img, img')")
+          assert 'monad-resume-done-v54' in js and 'monad-no-image-card-v53' in js and '5000' in js
+          pathlib.Path('js/main-v63.js').write_text(js)
+          css=pathlib.Path('css/monad-v43.css').read_text()
+          css=css.replace('.item-thumbnail','.post-thumb')
+          css += "\n/* v63: popular thumb visibility */ .PopularPosts li:not(.monad-no-image)>.post-thumb,.popular-posts li:not(.monad-no-image)>.post-thumb{display:block!important;flex:0 0 64px!important;width:64px!important;height:64px!important;overflow:hidden!important;border-radius:12px!important}.PopularPosts li>.post-thumb img,.popular-posts li>.post-thumb img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}.PopularPosts li>.post-title,.popular-posts li>.post-title{flex:1 1 auto!important;min-width:0!important}\n"
+          pathlib.Path('css/monad-v44.css').write_text(css)
+          print('ok v63', len(js), len(css))
+          PY
+      - name: Commit
+        run: |
+          git config user.name m5gw
+          git config user.email m5gw@users.noreply.github.com
+          git add js/main-v63.js css/monad-v44.css
+          git commit -m 'dev v63 popular post-thumb fix' || echo 'nothing'
+          git push
