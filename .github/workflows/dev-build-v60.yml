@@ -1,0 +1,54 @@
+name: dev-build-v60
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v60.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build v60 quote-first from v58 and monad-v40
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          css=Path('css/monad-v40.css').read_text(encoding='utf-8')
+          js=Path('js/main-v58.js').read_text(encoding='utf-8')
+          assert 'mq-v58' in js and 'mq-v60' not in js
+          assert 'monad-resume-done-v54' in js and 'monad-no-image-card-v53' in js
+          css_add='/* mq-v60: every duplicate quote box keeps the measured one-line rule. */\n#monad-quote.mq-v60{font-size:var(--mq-size,14px)!important}'
+          pre=r'''
+          /* mq-v60: runs first, handles every #monad-quote duplicate and SPA swaps by a light interval only. */
+          (function(){
+          'use strict';
+          var cache=[];
+          function clean(t){return String(t||'').replace(/[\u00ab\u00bb]/g,'').replace(/\s+/g,' ').trim();}
+          function measure(q){var r=document.createRange();r.selectNodeContents(q);return r.getBoundingClientRect().width;}
+          function setSize(q,s){q.style.setProperty('--mq-size',s+'px');q.style.setProperty('font-size',s+'px','important');q.style.setProperty('font-family','var(--cfg-font-poem)','important');q.style.setProperty('white-space','nowrap','important');}
+          function fit(q){if(!q.clientWidth||!q.textContent)return false;var avail=q.clientWidth-2,lo=7,hi=16.5;setSize(q,hi);if(measure(q)<=avail)return true;for(var i=0;i<26;i++){var m=(lo+hi)/2;setSize(q,m);if(measure(q)<=avail)lo=m;else hi=m;}setSize(q,Math.floor(lo*10)/10);return measure(q)<=avail;}
+          function render(q,item){q.textContent='';var b1=document.createElement('span');b1.className='mq-b';b1.textContent='\u00bb ';var mid=document.createElement('span');mid.className='mq-t';mid.textContent=item.text;var b2=document.createElement('span');b2.className='mq-b';b2.textContent=' \u00ab';q.appendChild(b1);q.appendChild(mid);q.appendChild(b2);if(item.href)q.href=item.href;if(item.title)q.setAttribute('data-title',item.title);q.title='اضغط لتصل إلى النص الذي جاء منه هذا السطر';}
+          function sentences(html){var doc=new DOMParser().parseFromString(String(html||''),'text/html');Array.prototype.forEach.call(doc.querySelectorAll('script,style,img,figure,figcaption,table,iframe'),function(n){n.remove();});var blocks=Array.prototype.map.call(doc.querySelectorAll('p'),function(p){return p.textContent;});if(!blocks.join(' ').trim())blocks=[doc.body?doc.body.textContent:''];var out=[];blocks.forEach(function(block){(String(block||'').match(/[^.!؟…]+[.!؟…]?/g)||[]).forEach(function(part){var s=part.replace(/[^\u0600-\u06FF\s.,،؛؟!…:\-]/g,'').replace(/\s+/g,' ').trim();if(s.length>=14&&s.length<=52)out.push(s);});});return out;}
+          function curatedList(q){var list=[];var sources=[{text:clean(q.textContent),title:q.getAttribute('data-title')||'',href:q.getAttribute('href')||''}];Array.prototype.forEach.call(document.querySelectorAll('.monad-q'),function(s){sources.push({text:clean(s.textContent),title:s.getAttribute('data-title')||'',href:''});});sources.forEach(function(c){sentences(c.text).forEach(function(s){list.push({text:s,title:c.title,href:c.href});});});return list;}
+          function choose(q,list){if(!list.length)return false;var pool=list.slice();for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=pool[i];pool[i]=pool[j];pool[j]=t;}var shortest=pool[0];for(var k=0;k<pool.length;k++){if(pool[k].text.length<shortest.text.length)shortest=pool[k];render(q,pool[k]);setSize(q,11);if(q.clientWidth&&measure(q)<=q.clientWidth-2){fit(q);return true;}}render(q,shortest);fit(q);return true;}
+          function check(){Array.prototype.forEach.call(document.querySelectorAll('#monad-quote'),function(old){if(!old.parentNode||!old.clientWidth||!clean(old.textContent))return;var bad=!old.querySelector('.mq-t')||measure(old)>old.clientWidth+2;if(!bad)return;var list=cache.length?cache:curatedList(old);var q=old.cloneNode(false);q.removeAttribute('style');q.className=((q.className||'')+' mq-v58 mq-v60').trim();old.parentNode.replaceChild(q,old);choose(q,list);q.style.opacity='1';});}
+          function start(){check();setInterval(check,900);window.addEventListener('resize',function(){setTimeout(check,80);});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){check();}).catch(function(){});fetch('/feeds/posts/default?alt=json&max-results=50').then(function(r){return r.json();}).then(function(data){(((data.feed||{}).entry)||[]).forEach(function(e){var title=(e.title||{}).$t||'';var link=((e.link||[]).filter(function(l){return l.rel==='alternate';})[0]||{}).href||'';var href=link;try{href=new URL(link).pathname;}catch(_){}sentences(((e.content||e.summary||{}).$t)||'').forEach(function(s){cache.push({text:s,title:title,href:href});});});}).catch(function(){});}
+          if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+          })();
+          '''
+          Path('css/monad-v41.css').write_text(css.rstrip()+'\n'+css_add+'\n',encoding='utf-8')
+          Path('js/main-v60.js').write_text(pre.strip()+'\n'+js,encoding='utf-8')
+          print('built main-v60.js and monad-v41.css')
+          PY
+          node --check js/main-v60.js
+          grep -q 'mq-v60' js/main-v60.js
+          grep -q 'monad-resume-done-v54' js/main-v60.js
+          grep -q 'monad-no-image-card-v53' js/main-v60.js
+      - name: Commit v60 files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add js/main-v60.js css/monad-v41.css
+          git diff --cached --quiet || git commit -m 'Dev v60/v41: quote-first guard for every duplicate box'
+          git push
