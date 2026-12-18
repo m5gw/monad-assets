@@ -1,0 +1,33 @@
+name: launch-build-v3
+on:
+  push:
+    paths: ['.github/workflows/launch-build-v3.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build launch-v3 poetic line fit
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          css=Path('css/launch-v2.css').read_text(encoding='utf-8')
+          js=Path('js/launch-v2.js').read_text(encoding='utf-8')
+          css=css.rstrip()+"\n/* launch-v3: poetic line stays inside its card. */\n#monad-launch .ml-line{max-width:calc(100% - 8px)!important;margin-inline:auto!important;box-sizing:border-box!important;overflow:hidden!important}#monad-launch .ml-quote{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}\n"
+          js=js.replace('launch-v2:','launch-v3:',1).replace('var max=quote.parentElement.clientWidth-8;var size=30;','var max=quote.parentElement.clientWidth-28;var size=26;')
+          assert 'launch-v3' in js and 'clientWidth-28' in js
+          Path('css/launch-v3.css').write_text(css,encoding='utf-8')
+          Path('js/launch-v3.js').write_text(js,encoding='utf-8')
+          print('built launch-v3')
+          PY
+          node --check js/launch-v3.js
+      - name: Commit launch-v3 files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add js/launch-v3.js css/launch-v3.css
+          git diff --cached --quiet || git commit -m 'Launch v3: poetic line fits its card'
+          git push
