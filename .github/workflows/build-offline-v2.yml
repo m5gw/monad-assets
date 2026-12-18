@@ -1,0 +1,32 @@
+name: build-offline-v2
+on:
+  push:
+    paths: ['.github/workflows/build-offline-v2.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build offline-v2.js
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          js = Path('js/offline-v1.js').read_text(encoding='utf-8')
+          js = js.replace('Monad offline v1', 'Monad offline v2')
+          old = "return /syria/i.test(u)"
+          new = "return /(syria|qissatuna|\\/p\\/_8\\.html)/i.test(u)"
+          assert old in js
+          js = js.replace(old, new)
+          Path('js/offline-v2.js').write_text(js, encoding='utf-8')
+          print('built offline-v2.js')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "monad-bot"
+          git config user.email "bot@monad.local"
+          git add js/offline-v2.js
+          git commit -m "offline v2: explicitly exclude qissatuna paths" || echo "nothing to commit"
+          git push
