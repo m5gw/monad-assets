@@ -1,0 +1,42 @@
+name: build-main-v75
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, 'Create build-main-v75')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build v75
+        run: |
+          python3 - << 'PY'
+          import json
+          js=open('js/main-v74.js',encoding='utf-8').read()
+          old=r'/^\/\d{4}\/\d{2}\/[^\/]+\.html(?:[?#].*)?$/'
+          new=r'/^(\/\d{4}\/\d{2}\/[^\/]+\.html|\/p\/blog-page_12\.html)(?:[?#].*)?$/'
+          print('reading regex',js.count(old));assert js.count(old)>=1;js=js.replace(old,new)
+          sel='document.querySelector("article.post .post-body")'
+          print('remain sel',js.count(sel))
+          js=js.replace(sel,'document.querySelector("article.post .post-body, .post-body, article")',1)
+          songs=json.load(open('songs.json',encoding='utf-8'));lst=songs if isinstance(songs,list) else songs.get('songs',[]);by={s['title']:s for s in lst}
+          arts=json.load(open('article-songs.json',encoding='utf-8'))
+          for a in arts['articles']:
+              if a['path']=='/2024/11/tafasil.html':
+                  oldid=a['song']['id'];s=by['Ya Man Hawa']
+                  a['song']={'title':'Ya Man Hawa','artist':s.get('artist'),'id':s['id']};a['explicit']=True
+                  a['reason']='هي الأغنية الصريحة على ضفّة النص: هوى وشوق يناسب تفاصيل الحب الصغيرة.'
+                  js=js.replace('"/2024/11/tafasil.html":"'+oldid+'"','"/2024/11/tafasil.html":"'+s['id']+'"')
+          json.dump(arts,open('article-songs.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+          punct='''\n/* guillemets swap v75 */(function(){function fix(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var nodes=[];while(w.nextNode())nodes.push(w.currentNode);nodes.forEach(function(n){if(n.nodeValue&&n.nodeValue.indexOf("»")>-1){var v=n.nodeValue.replace(/»([^«»]{1,300})«/g,"«$1»");if(v!==n.nodeValue)n.nodeValue=v;}});var q=document.getElementById("monad-quote");if(q){q.setAttribute("dir","rtl");q.style.direction="rtl";var b=q;for(var i=0;i<3&&b.parentElement;i++){b=b.parentElement;b.setAttribute("dir","rtl");b.style.direction="rtl";}}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fix);else fix();var c=0;var iv=setInterval(function(){fix();if(++c>12)clearInterval(iv);},1000);})();\n'''
+          open('js/main-v75.js','w',encoding='utf-8').write(js+punct)
+          css=open('css/monad-v55.css',encoding='utf-8').read()
+          css+='''\n/* lawha align v56 */.lawha-intro{text-align:right!important;direction:rtl!important}.lawha-intro-poem,.lawha-intro-plain{text-align:right!important}.lawha-intro-plain{padding-inline-start:28px!important}\n/* guillemets v56 */#monad-quote{direction:rtl!important;unicode-bidi:isolate}\n'''
+          open('css/monad-v56.css','w',encoding='utf-8').write(css)
+          print('built v75')
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add article-songs.json js/main-v75.js css/monad-v56.css
+          git commit -m 'Build main-v75 reading capsule guillemets lawha'
+          git push
