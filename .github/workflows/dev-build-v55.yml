@@ -35,7 +35,7 @@ jobs:
           open('css/monad-v37.css','w').write(css)
           js=open('js/main-v54.js').read()
           assert 'v55 quote brackets' not in js
-          assert 'monad-resume-done-v54' in js and 'monad-broken-card-v53' in js
+          assert 'monad-resume-done-v54' in js and 'monad-no-image-card-v53' in js
           js += r'''
           /* v55 quote brackets: keep « » as visible accent spans around the handwritten text;
              href/source resolution from v52 is preserved */
