@@ -1,0 +1,26 @@
+name: build-main-v79
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, 'Create build-main-v79')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build v79
+        run: |
+          python3 - << 'PY'
+          js=open('js/main-v78.js',encoding='utf-8').read()
+          bs=chr(92)
+          a="b1.textContent='"+bs+"u00bb'";b="b2.textContent='"+bs+"u00ab'"
+          print(js.count(a),js.count(b));assert js.count(a)>=1
+          js=js.replace(a,"b1.textContent='"+bs+"u00ab'").replace(b,"b2.textContent='"+bs+"u00bb'")
+          open('js/main-v79.js','w',encoding='utf-8').write(js)
+          print('built v79')
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add js/main-v79.js
+          git commit -m 'Build main-v79 guillemet order'
+          git push
