@@ -1,0 +1,41 @@
+name: dev-audit-v52
+on:
+  push:
+    paths: ['.github/workflows/dev-audit-v52.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: audit
+        run: |
+          python3 - <<'PY'
+          import re,pathlib
+          js=pathlib.Path('js/main-v51.js').read_text(encoding='utf-8',errors='replace')
+          css=pathlib.Path('css/monad-v33.css').read_text(encoding='utf-8',errors='replace')
+          cfg=pathlib.Path('css/config-v9.css').read_text(encoding='utf-8',errors='replace')
+          print('LENS',len(js),len(css),len(cfg))
+          print('CFG',cfg[:900].replace(chr(10),' '))
+          def ctx(s,n,b=180,a=260,m=12):
+              print('---CTX',n,'count',s.count(n))
+              i=0;c=0
+              while c<m:
+                  j=s.find(n,i)
+                  if j<0: break
+                  print(repr(s[max(0,j-b):j+a]))
+                  i=j+len(n);c+=1
+          for p in ['sp-','mh-','ms-','mf-','mw-','mp-']:
+              print('CLASSES',p,sorted(set(re.findall(p+r'[a-z0-9-]+',js+css))))
+          for n in ['songs-page','mh-quote','mh-meta','ms-poem','mfResume','mwSave','Fustat','cfg-font-label','cfg-font-title']:
+              ctx(js,n,160,240,20)
+          print('===CSS RULES FUSTAT LABEL TITLE===')
+          for r in css.split('}'):
+              if any(x in r for x in ['Fustat','cfg-font-label','cfg-font-title']):
+                  print((r+'}')[-420:].replace(chr(10),' '))
+          print('===CSS SP MH MS RULES===')
+          for r in css.split('}'):
+              if re.search(r'\.(sp|mh|ms)-',r):
+                  print((r+'}')[-360:].replace(chr(10),' '))
+          PY
