@@ -1,0 +1,38 @@
+name: build-start-font-v84
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, 'build-start-font-v84')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v84 and monad-v59
+        run: |
+          python3 - <<'PY'
+          js=open('js/main-v82.js',encoding='utf-8').read()
+          assert 'mfStartBar' not in js, 'start bar present in v82'
+          assert 'data-mf-start' not in js
+          old=r'var h=a(".insta-cta"),p=/^\/\d{4}\/\d{2}\/[^/]+\.html$/.test(location.pathname),qq='
+          new=r'var h=a(".insta-cta"),p=/^(\/\d{4}\/\d{2}\/[^/]+\.html|\/p\/blog-page_12\.html)$/.test(location.pathname),qq='
+          assert js.count(old)==1, js.count(old)
+          js=js.replace(old,new)
+          assert 'mfRemain' in js, 'article capsule missing'
+          assert 'read-tools' in js
+          assert 'mfStartBar' not in js
+          open('js/main-v84.js','w',encoding='utf-8').write(js)
+          css=open('css/monad-v57.css',encoding='utf-8').read()
+          assert 'mfStartBar' not in css, 'start bar css present in v57'
+          assert 'data-mf-start' not in css
+          css='/* monad-v59: built from monad-v57; start-page progress bar and crossing capsule dropped at root; font-size reading tools on start page via main-v84 */\n'+css
+          open('css/monad-v59.css','w',encoding='utf-8').write(css)
+          print('built main-v84.js',len(js),'monad-v59.css',len(css))
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/main-v84.js css/monad-v59.css
+          git commit -m "Build main-v84 and monad-v59: start font tools, no start progress or capsule"
+          git push
