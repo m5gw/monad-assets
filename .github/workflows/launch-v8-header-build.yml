@@ -1,0 +1,48 @@
+name: launch-v8-header-build
+on:
+  push:
+    paths:
+      - '.github/workflows/launch-v8-header-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build launch-v8 and vars-v22
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          root = pathlib.Path('.')
+          css = (root/'css/launch-v7.css').read_text(encoding='utf-8')
+          css = css.replace('launch-v7', 'launch-v8')
+          css = css.replace('.ml-ostar{position:absolute;left:50%;top:50%;font-size:11px;', '.ml-ostar{position:absolute;left:50%;top:50%;font-size:14px;text-shadow:0 0 6px currentColor;')
+          css = css.replace('.ml-ostar.c1{color:var(--ml-teal);font-size:10px}', '.ml-ostar.c1{color:var(--ml-teal);font-size:12px}')
+          css = css.replace('.ml-ostar.c2{color:var(--m-heading);font-size:13px}', '.ml-ostar.c2{color:var(--m-heading);font-size:16px}')
+          assert 'font-size:14px;text-shadow' in css
+          (root/'css/launch-v8.css').write_text(css, encoding='utf-8')
+          js = (root/'js/launch-v7.js').read_text(encoding='utf-8').replace('launch-v7', 'launch-v8')
+          (root/'js/launch-v8.js').write_text(js, encoding='utf-8')
+          v = (root/'css/vars-v21.css').read_text(encoding='utf-8')
+          v = v.replace('vars-v21', 'vars-v22')
+          v = v.replace('inset-inline-start:calc(clamp(28px,4vw,44px) + 60px)!important', 'inset-inline-start:calc(clamp(28px,4vw,44px) + 8px)!important')
+          v = v.replace('margin-inline-end:112px!important', 'margin-inline-end:104px!important')
+          v += '''
+          /* vars-v22: logo vertical alignment with header icons */
+          @media(min-width:768px){
+          #header-logo h1,#header-logo .title{margin:0!important;padding:0!important;line-height:0!important}
+          #header-logo a{display:flex!important;align-items:center!important;line-height:0!important}
+          }
+          '''
+          assert '+ 8px' in v and 'margin-inline-end:104px' in v
+          (root/'css/vars-v22.css').write_text(v, encoding='utf-8')
+          print('launch-v8.css', len(css), 'launch-v8.js', len(js), 'vars-v22.css', len(v))
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "monad-build"
+          git config user.email "actions@users.noreply.github.com"
+          git add css/launch-v8.css js/launch-v8.js css/vars-v22.css
+          git diff --cached --quiet || git commit -m "launch-v8 orbit stars + vars-v22 header alignment"
+          git push
