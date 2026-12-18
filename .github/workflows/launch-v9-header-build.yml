@@ -1,0 +1,44 @@
+name: launch-v9-header-build
+on:
+  push:
+    paths:
+      - '.github/workflows/launch-v9-header-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build launch-v9 and vars-v23
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          root = pathlib.Path('.')
+          css = (root/'css/launch-v8.css').read_text(encoding='utf-8')
+          css = css.replace('launch-v8', 'launch-v9')
+          css = css.replace('#monad-launch.ml-open .ml-ostar{opacity:1;', '#monad-launch.ml-open .ml-ostar{animation:none;opacity:1;')
+          assert 'ml-open .ml-ostar{animation:none' in css
+          (root/'css/launch-v9.css').write_text(css, encoding='utf-8')
+          js = (root/'js/launch-v8.js').read_text(encoding='utf-8').replace('launch-v8', 'launch-v9')
+          (root/'js/launch-v9.js').write_text(js, encoding='utf-8')
+          v = (root/'css/vars-v22.css').read_text(encoding='utf-8')
+          v = v.replace('vars-v22', 'vars-v23')
+          v = v.replace('inset-inline-start:calc(clamp(28px,4vw,44px) + 8px)!important', 'inset-inline-start:calc(clamp(28px,4vw,44px) + 60px)!important')
+          v += '''
+          /* vars-v23: fixed logo box so visitors pill sits beside it, icons on one line */
+          @media(min-width:768px){
+          #header-logo{width:44px!important;height:44px!important;flex:0 0 44px!important;align-self:center!important;display:flex!important;align-items:center!important;justify-content:center!important}
+          #header-logo h1,#header-logo .title,#header-logo a{width:44px!important;height:44px!important}
+          }
+          '''
+          (root/'css/vars-v23.css').write_text(v, encoding='utf-8')
+          print('launch-v9.css', len(css), 'vars-v23.css', len(v))
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "monad-build"
+          git config user.email "actions@users.noreply.github.com"
+          git add css/launch-v9.css js/launch-v9.js css/vars-v23.css
+          git diff --cached --quiet || git commit -m "launch-v9 orbit stars visible + vars-v23 logo box"
+          git push
