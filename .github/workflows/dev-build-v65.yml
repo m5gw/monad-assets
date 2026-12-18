@@ -12,16 +12,14 @@ jobs:
       - name: Build main-v65 and monad-v46 reading font fix
         run: |
           python3 - <<'PY'
-          import os, re, sys
+          import os, re
           assert not os.path.exists('js/main-v65.js'), 'main-v65 already exists'
           assert not os.path.exists('css/monad-v46.css'), 'monad-v46 already exists'
           js=open('js/main-v64.js',encoding='utf-8').read()
           css=open('css/monad-v45.css',encoding='utf-8').read()
-          for term in ['font-inc','font-dec','monadFont','--monad-fs']:
+          for term in ['rt-plus','rt-minus','monadFont','--monad-fs','progress']:
               assert term in js, 'missing js marker '+term
           assert '.post-body' in css
-          # Root fix 1 (JS): publish --monad-fs on root, article and post body,
-          # not only on the first <article>, so every article text node inherits it.
           pat=re.compile(r'function se\(\)\{var e=a\("article"\);\s*e&&e\.style\.setProperty\("--monad-fs",\s*ie\(\)\+"px"\)\}')
           new_se=('function se(){var v=ie()+"px";'
                   'document.documentElement.style.setProperty("--monad-fs",v);'
@@ -30,14 +28,14 @@ jobs:
           print('se() replacements',n)
           assert n==1, 'se() pattern not found exactly once'
           js='/* Dev only main-v65: reading font var on root+article+post-body. Progress and all v64 fixes preserved. */\n'+js2
-          # Root fix 2 (CSS): descendants of .post-body had fixed font sizes, so only
-          # the container grew and its em-based line-height stretched the spacing.
-          # Text elements now inherit the reading size; line-height is a unitless
-          # ratio, so spacing stays proportional with no jumps.
           fix='''
-          /* Dev only monad-v46: reading font root fix */
+          /* Dev only monad-v46: reading font root fix. The size was applied to
+             .post-body while inner text elements kept fixed sizes, so only
+             line-height and paragraph margins grew. Text now inherits the
+             reading size and line-height/margins are proportional ratios. */
           html body article .post-body,html body article .entry-content{font-size:var(--monad-fs,18px)!important;line-height:1.9!important}
           html body article .post-body p,html body article .post-body li,html body article .post-body div,html body article .post-body td,html body article .post-body th,html body article .post-body dd,html body article .post-body dt,html body article .entry-content p,html body article .entry-content li{font-size:inherit!important;line-height:1.9!important}
+          html body article .post-body p{margin-block:0 .9em!important}
           html body article .post-body span,html body article .post-body a,html body article .post-body b,html body article .post-body strong,html body article .post-body em,html body article .post-body i,html body article .post-body u,html body article .post-body s,html body article .post-body mark,html body article .post-body font,html body article .entry-content span,html body article .entry-content a{font-size:inherit!important;line-height:inherit!important}
           html body article .post-body blockquote{font-size:1.05em!important;line-height:1.9!important}
           html body article .post-body small,html body article .post-body sub,html body article .post-body sup{font-size:.8em!important;line-height:inherit!important}
@@ -45,14 +43,14 @@ jobs:
           html body article .post-body figcaption,html body article .post-body caption{font-size:.85em!important;line-height:1.7!important}
           '''
           css=css.rstrip()+'\n'+fix
-          for term in ['font-inc','font-dec','monadFont','document.documentElement.style.setProperty("--monad-fs"']:
+          for term in ['rt-plus','rt-minus','monadFont','progress','document.documentElement.style.setProperty("--monad-fs"']:
               assert term in js, 'lost js marker '+term
-          for term in ['monad-v46','var(--monad-fs,18px)!important;line-height:1.9!important','font-size:inherit!important']:
+          for term in ['monad-v46','var(--monad-fs,18px)!important;line-height:1.9!important','font-size:inherit!important','margin-block:0 .9em!important']:
               assert term in css, 'lost css marker '+term
           open('js/main-v65.js','w',encoding='utf-8').write(js)
           open('css/monad-v46.css','w',encoding='utf-8').write(css)
           print('built main-v65',len(js),'monad-v46',len(css))
-          print('progress markers js',js.count('progress'),'readbar',js.count('readbar'),'reading',js.count('reading'))
+          print('progress count',js.count('progress'),'rt-plus',js.count('rt-plus'))
           PY
       - name: Commit built files
         run: |
