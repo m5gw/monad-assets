@@ -1,0 +1,35 @@
+name: launch-build-v6
+on:
+  push:
+    paths: ['.github/workflows/launch-build-v6.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build launch-v6 dust convergence tuning
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          css = pathlib.Path('css/launch-v5.css').read_text(encoding='utf-8')
+          css = css.replace('Launch v5:', 'Launch v6:')
+          css += '''
+          /* v6: both dust clouds travel all the way to the central point. */
+          #monad-launch.ml-open .ml-dust-mars{transform:translate(calc(-50vw + 10vmin),0) scale(.18)}
+          #monad-launch.ml-open .ml-dust-euphrates{transform:translate(calc(50vw - 10vmin),0) scale(.18)}
+          #monad-launch.ml-open .ml-card{backdrop-filter:blur(3px)}
+          '''
+          pathlib.Path('css/launch-v6.css').write_text(css, encoding='utf-8')
+          js = pathlib.Path('js/launch-v5.js').read_text(encoding='utf-8')
+          pathlib.Path('js/launch-v6.js').write_text(js, encoding='utf-8')
+          print('built css/launch-v6.css and js/launch-v6.js')
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add css/launch-v6.css js/launch-v6.js
+          git commit -m "launch: v6 dust convergence tuning" || echo "nothing to commit"
+          git push
