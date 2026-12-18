@@ -1,0 +1,26 @@
+name: build-main-v80
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, 'Create build-main-v80')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build v80
+        run: |
+          python3 - << 'PY'
+          import json,re
+          js=open('js/main-v79.js',encoding='utf-8').read()
+          songs=json.load(open('songs.json',encoding='utf-8'));lst=songs if isinstance(songs,list) else songs.get('songs',[]);by={s['title']:s for s in lst}
+          yid=by['Ya Man Hawa']['id']
+          js2=re.sub(r'("/2024/11/tafasil\.html":\s*")[^"]+(")',r'\g<1>'+yid+r'\g<2>',js,count=1)
+          print('changed',js2!=js,yid);assert js2!=js
+          open('js/main-v80.js','w',encoding='utf-8').write(js2)
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add js/main-v80.js
+          git commit -m 'Build main-v80 tafasil explicit song'
+          git push
