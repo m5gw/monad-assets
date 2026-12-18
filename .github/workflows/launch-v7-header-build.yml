@@ -1,0 +1,113 @@
+name: launch-v7-header-build
+on:
+  push:
+    paths:
+      - '.github/workflows/launch-v7-header-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build launch-v7 and vars-v21
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          root = pathlib.Path('.')
+          orbit_css = '''
+          /* launch-v7: orbit completes (option 1) - replaces galaxy */
+          #monad-launch{--ml-teal:#1f8a80}
+          html.monad-night #monad-launch{--ml-teal:#4cdcd0}
+          .ml-galaxy,.ml-gates{display:none!important}
+          #monad-launch .ml-card{position:relative;z-index:2}
+          .ml-bgstar{position:absolute;z-index:0;color:var(--m-ink-soft);opacity:.28;pointer-events:none;animation:mlTwinkle 3s ease-in-out infinite alternate}
+          @keyframes mlTwinkle{from{opacity:.12}to{opacity:.5}}
+          .ml-orbit-wrap{position:relative;width:200px;height:200px;margin:-24px auto -20px;display:grid;place-items:center}
+          .ml-orbit-wrap .ml-logo{width:72px;height:72px;margin:0;position:relative;z-index:2;transition:transform 1.4s ease}
+          #monad-launch.ml-open .ml-logo{transform:scale(1.07)}
+          .ml-orbit-ring{position:absolute;inset:0;width:200px;height:200px;overflow:visible;z-index:1}
+          .ml-orbit-ring ellipse{fill:none;stroke:var(--m-accent);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:.9;transition:stroke-dashoffset 2s ease .2s}
+          #monad-launch.ml-open .ml-orbit-ring ellipse{stroke-dashoffset:0}
+          .ml-orbit-stars{position:absolute;inset:0;z-index:3;pointer-events:none}
+          .ml-ostar{position:absolute;left:50%;top:50%;font-size:11px;line-height:1;color:var(--m-accent);opacity:.4;transform:translate(-50%,-50%) translate(var(--sx),var(--sy)) scale(.75);transition:transform 1.8s cubic-bezier(.22,.8,.24,1),opacity .9s ease;animation:mlTwinkle 2.6s ease-in-out infinite alternate}
+          .ml-ostar.c1{color:var(--ml-teal);font-size:10px}
+          .ml-ostar.c2{color:var(--m-heading);font-size:13px}
+          #monad-launch.ml-open .ml-ostar{opacity:1;transform:translate(-50%,-50%) translate(var(--ex),var(--ey)) scale(1)}
+          .ml-runner{position:absolute;left:0;top:0;z-index:4;margin:-11px 0 0 -11px;font-size:22px;line-height:1;color:var(--ml-teal);opacity:0;pointer-events:none;filter:drop-shadow(0 0 7px currentColor);offset-path:path('M 181.8 73.4 A 86 38 -18 1 0 18.2 126.6 A 86 38 -18 1 0 181.8 73.4');offset-rotate:0deg}
+          #monad-launch.ml-open .ml-runner{animation:mlRunner 1.7s ease-in-out 2.1s both}
+          @keyframes mlRunner{0%{opacity:0;offset-distance:0%}10%{opacity:1}90%{opacity:1}100%{opacity:1;offset-distance:100%}}
+          #monad-launch.ml-open .ml-enter{animation:mlEnterIn .7s ease 3.6s both}
+          @keyframes mlEnterIn{from{opacity:0;visibility:hidden;transform:translateY(12px)}to{opacity:1;visibility:visible;transform:none}}
+          @media(max-width:480px){.ml-orbit-wrap{transform:scale(.9);margin:-32px auto -28px}}
+          @media(prefers-reduced-motion:reduce){.ml-ostar,.ml-orbit-ring ellipse,.ml-orbit-wrap .ml-logo{transition:none}.ml-bgstar{animation:none}#monad-launch.ml-open .ml-runner{animation:none;opacity:1;offset-distance:100%}#monad-launch.ml-open .ml-enter{animation:none}}
+          '''
+          css = (root/'css/launch-v6.css').read_text(encoding='utf-8')
+          css = css.replace('launch-v6', 'launch-v7') + orbit_css
+          (root/'css/launch-v7.css').write_text(css, encoding='utf-8')
+          js = (root/'js/launch-v6.js').read_text(encoding='utf-8')
+          js = js.replace('launch-v6', 'launch-v7')
+          js, n = re.subn(r'<div class="ml-galaxy".*?(?=<div class="ml-card">)', '', js, flags=re.S)
+          assert n == 1, 'galaxy removal failed'
+          old = '<div class="ml-card">\'+logo+\'<p class="ml-line">'
+          new = ('<div class="ml-card"><div class="ml-orbit-wrap">'
+                 '<svg class="ml-orbit-ring" viewBox="0 0 200 200" aria-hidden="true">'
+                 '<ellipse cx="100" cy="100" rx="86" ry="38" pathLength="100" transform="rotate(-18 100 100)"/></svg>'
+                 '<span class="ml-orbit-stars" aria-hidden="true"></span>'
+                 '<span class="ml-runner" aria-hidden="true">\u2726</span>\'+logo+\'</div><p class="ml-line">')
+          if old not in js:
+              i = js.find('ml-card')
+              raise SystemExit('card pattern missing: ' + js[max(0,i-160):i+220])
+          js = js.replace(old, new)
+          stars_js = (
+            "var wrap=o.querySelector('.ml-orbit-stars');var glyphs=['\\u2726','\\u2727','\\u00b7','\\u2726'];"
+            "for(var i=0;i<24;i++){var a=(i/24)*Math.PI*2;var ex=Math.cos(a)*86,ey=Math.sin(a)*38;"
+            "var th=-18*Math.PI/180;var rx=ex*Math.cos(th)-ey*Math.sin(th),ry=ex*Math.sin(th)+ey*Math.cos(th);"
+            "var s=document.createElement('span');s.className='ml-ostar c'+(i%3);s.textContent=glyphs[i%4];"
+            "s.style.setProperty('--sx',((Math.random()-0.5)*270)+'px');s.style.setProperty('--sy',((Math.random()-0.5)*200)+'px');"
+            "s.style.setProperty('--ex',rx.toFixed(1)+'px');s.style.setProperty('--ey',ry.toFixed(1)+'px');"
+            "s.style.transitionDelay=(i*45)+'ms';s.style.animationDelay=(i*0.13)+'s';if(wrap)wrap.appendChild(s);}"
+            "for(var j=0;j<34;j++){var b=document.createElement('span');b.className='ml-bgstar';b.textContent=j%5?'\\u00b7':'\\u2727';"
+            "b.style.left=(Math.random()*100)+'%';b.style.top=(Math.random()*100)+'%';"
+            "b.style.fontSize=(7+Math.random()*8)+'px';b.style.animationDelay=(Math.random()*3)+'s';o.appendChild(b);}")
+          js, n = re.subn(r"var glyphs=.*?o\.appendChild\(s\);\}", lambda m: stars_js, js, flags=re.S)
+          assert n == 1, 'falling stars replacement failed'
+          open_js = ("function openGate(){if(opened)return;opened=true;o.classList.add('ml-open');"
+                     "var b=o.querySelector('.ml-enter');if(!b)return;b.disabled=true;"
+                     "var wait=(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)?150:3600;"
+                     "setTimeout(function(){b.disabled=false;try{b.focus({preventScroll:true});}catch(e){b.focus();}},wait);}")
+          js, n = re.subn(r'function openGate\(\)\{.*?(?=function tick)', lambda m: open_js, js, flags=re.S)
+          assert n == 1, 'openGate replacement failed'
+          js = js.replace('>\u0627\u062f\u062e\u0644</button>', '>\u0627\u062f\u062e\u0644 \u0627\u0644\u0645\u0648\u0642\u0639</button>')
+          assert 'ml-orbit-wrap' in js and 'ml-galaxy' not in js and 'ml-fall' not in js
+          (root/'js/launch-v7.js').write_text(js, encoding='utf-8')
+          header_css = '''
+          /* vars-v21: header icons grouped inside content container (tablet + desktop) */
+          @media(min-width:768px){
+          .header-wrapper .monad-container{display:flex!important;align-items:center!important;gap:16px!important;width:100%!important;max-width:1320px!important;margin-inline:auto!important;padding:10px clamp(28px,4vw,44px)!important;min-height:84px;box-sizing:border-box;position:relative!important}
+          #header-logo{order:1!important;flex:0 0 auto!important;margin:0!important;padding:0!important;display:flex;align-items:center}
+          #header-logo .kufic-meem-logo svg{width:44px!important;height:44px!important;display:block}
+          button[aria-label^="\u0639\u062f\u062f \u0627\u0644\u0631\u0648\u0627\u062f"]{position:absolute!important;inset-inline-start:calc(clamp(28px,4vw,44px) + 60px)!important;inset-inline-end:auto!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;z-index:6}
+          #monad-main-menu{order:3!important}
+          #monadMode{order:4!important;position:relative!important;flex:0 0 auto!important;margin-inline-start:auto!important;margin-inline-end:112px!important;min-width:52px!important;min-height:44px!important;align-self:center!important}
+          #monadMode .mm-custom-light,#monadMode .mm-custom-dark,#monadMode .mm-day,#monadMode .mm-night{position:absolute!important;top:calc(100% + 1px);left:50%;transform:translateX(-50%);white-space:nowrap}
+          #monadHeaderTools{position:absolute!important;left:clamp(28px,4vw,44px)!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;display:flex!important;align-items:center!important;gap:10px!important;width:max-content!important;margin:0!important;visibility:visible!important;opacity:1!important;z-index:6}
+          #monadHeaderTools .nav-search{display:flex!important;visibility:visible!important;opacity:1!important}
+          #monadHeaderTools .search-toggle,#monadHeaderTools .mobile-menu{display:inline-flex!important;visibility:visible!important;opacity:1!important;width:44px!important;height:44px!important;min-width:44px;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;color:var(--m-heading)!important;background:transparent!important;border:0!important;cursor:pointer}
+          #monadHeaderTools .search-toggle svg,#monadHeaderTools .mobile-menu svg{width:30px!important;height:30px!important;display:block}
+          }
+          '''
+          # decode the escaped arabic in the aria-label selector
+          
+          v = (root/'css/vars-v20.css').read_text(encoding='utf-8')
+          v = v.replace('vars-v20', 'vars-v21') + header_css
+          (root/'css/vars-v21.css').write_text(v, encoding='utf-8')
+          print('launch-v7.css', len(css), 'launch-v7.js', len(js), 'vars-v21.css', len(v))
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "monad-build"
+          git config user.email "actions@users.noreply.github.com"
+          git add css/launch-v7.css js/launch-v7.js css/vars-v21.css
+          git diff --cached --quiet || git commit -m "launch-v7 orbit + vars-v21 header grouping"
+          git push
