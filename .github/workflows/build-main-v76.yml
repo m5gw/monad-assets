@@ -1,0 +1,40 @@
+name: build-main-v76
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, 'Create build-main-v76')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build v76
+        run: |
+          python3 - << 'PY'
+          import json,re
+          js=open('js/main-v74.js',encoding='utf-8').read()
+          pat=re.compile(r"/\^\\\\/\\d\{4\}.*?\\.html\(\?:\[\?#\]\.\*\)\?\$/")
+          print('reading pat',len(pat.findall(js)))
+          js=pat.sub(r"/^(\/\d{4}\/\d{2}\/[^\/]+\.html|\/p\/blog-page_12\.html)(?:[?#].*)?$/",js)
+          sel='document.querySelector("article.post .post-body")';print('sel',js.count(sel))
+          js=js.replace(sel,'document.querySelector("article.post .post-body, .post-body, article")',1)
+          songs=json.load(open('songs.json',encoding='utf-8'));lst=songs if isinstance(songs,list) else songs.get('songs',[]);by={s['title']:s for s in lst}
+          arts=json.load(open('article-songs.json',encoding='utf-8'))
+          for a in arts['articles']:
+              if a['path']=='/2024/11/tafasil.html':
+                  oldid=a['song']['id'];s=by['Ya Man Hawa']
+                  a['song']={'title':'Ya Man Hawa','artist':s.get('artist'),'id':s['id']};a['explicit']=True;a['reason']='هي الأغنية الصريحة على ضفّة النص: هوى وشوق يناسب تفاصيل الحب الصغيرة.'
+                  js=js.replace('"/2024/11/tafasil.html":"'+oldid+'"','"/2024/11/tafasil.html":"'+s['id']+'"')
+          json.dump(arts,open('article-songs.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+          extra='''\n/* guillemets+start reading v76 */(function(){function fix(){if(!document.body)return;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(function(n){if(n.nodeValue&&n.nodeValue.indexOf("»")>-1){var v=n.nodeValue.replace(/»([^«»]{1,300})«/g,"«$1»");if(v!==n.nodeValue)n.nodeValue=v;}});var q=document.getElementById("monad-quote");if(q){q.setAttribute("dir","rtl");q.style.direction="rtl";var b=q;for(var i=0;i<3&&b.parentElement;i++){b=b.parentElement;b.setAttribute("dir","rtl");b.style.direction="rtl";}}}function reading(){if(location.pathname!=="/p/blog-page_12.html"||document.getElementById("mfStartBar"))return;var bar=document.createElement("div");bar.id="mfStartBar";bar.style.cssText="position:fixed;top:0;right:0;height:3px;width:0;z-index:9999;background:linear-gradient(90deg,#e4572e,#17a398);transition:width .1s linear";document.body.appendChild(bar);var cap=null;if(!document.getElementById("mfRemain")){cap=document.createElement("div");cap.id="mfRemain";cap.style.cssText="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9999;padding:8px 16px;border-radius:999px;background:rgba(20,16,14,.82);color:#fff;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;direction:rtl";document.body.appendChild(cap);}var body=document.querySelector(".post-body,article");var words=body?body.textContent.trim().split(/\\s+/).length:600;var total=Math.max(1,Math.round(words/180));var timer=null;function upd(){var h=document.documentElement;var max=h.scrollHeight-h.clientHeight;var p=max>0?Math.min(1,Math.max(0,h.scrollTop/max)):0;bar.style.width=(p*100)+"%";if(cap){var remain=Math.ceil(total*(1-p));cap.textContent=p>0.97?"أنهيت العبور بنجاح ✨":(p>0.8?"أوشكتَ على الضفّة الأخرى ✦":"بقي نحو "+remain+" دقيقة من العبور 🌊");cap.style.opacity="1";clearTimeout(timer);timer=setTimeout(function(){cap.style.opacity="0";},2500);}}addEventListener("scroll",upd,{passive:true});upd();if(cap)cap.style.opacity="0";}function go(){fix();reading();}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();var c=0;var iv=setInterval(function(){fix();if(++c>12)clearInterval(iv);},1000);})();\n'''
+          open('js/main-v76.js','w',encoding='utf-8').write(js+extra)
+          css=open('css/monad-v55.css',encoding='utf-8').read()
+          css+='''\n/* lawha align v56 */.lawha-intro{text-align:right!important;direction:rtl!important}.lawha-intro-poem,.lawha-intro-plain{text-align:right!important}.lawha-intro-plain{padding-inline-start:28px!important}\n#monad-quote{direction:rtl!important;unicode-bidi:isolate}\n'''
+          open('css/monad-v56.css','w',encoding='utf-8').write(css)
+          print('built v76')
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add article-songs.json js/main-v76.js css/monad-v56.css
+          git commit -m 'Build main-v76 reading guillemets lawha'
+          git push
