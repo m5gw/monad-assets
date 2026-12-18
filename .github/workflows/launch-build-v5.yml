@@ -1,0 +1,35 @@
+name: launch-build-v5
+on:
+  push:
+    paths: ['.github/workflows/launch-build-v5.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build launch-v5 galaxy markup fix
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          js = pathlib.Path('js/launch-v4.js').read_text(encoding='utf-8')
+          galaxy = '<div class="ml-galaxy" aria-hidden="true"><span class="ml-dust ml-dust-mars"></span><span class="ml-dust ml-dust-euphrates"></span><span class="ml-disc"></span><span class="ml-core"></span></div>'
+          old = '<div class="ml-sunrise" aria-hidden="true"></div>'
+          assert old in js, 'sunrise markup not found'
+          js = js.replace(old, galaxy, 1)
+          js = js.replace('ml-galaxy-wrap ml-card', 'ml-card', 1)
+          assert 'ml-dust-mars' in js and 'ml-soon' in js
+          pathlib.Path('js/launch-v5.js').write_text(js, encoding='utf-8')
+          css = pathlib.Path('css/launch-v4.css').read_text(encoding='utf-8')
+          css = css.replace('Launch v4:', 'Launch v5:')
+          pathlib.Path('css/launch-v5.css').write_text(css, encoding='utf-8')
+          print('built css/launch-v5.css and js/launch-v5.js with galaxy markup')
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add css/launch-v5.css js/launch-v5.js
+          git commit -m "launch: v5 galaxy markup fix" || echo "nothing to commit"
+          git push
