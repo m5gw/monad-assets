@@ -1,0 +1,38 @@
+name: build-back-under-logo-v87
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, 'build-back-under-logo-v87')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v87 and monad-v62
+        run: |
+          python3 - <<'PY'
+          js=open('js/main-v86.js',encoding='utf-8').read()
+          old1='var wrap=document.createElement("div");wrap.id="mfLogoWrap";logo.parentNode.insertBefore(wrap,logo);wrap.appendChild(logo);'
+          assert js.count(old1)==1
+          js=js.replace(old1,'')
+          assert js.count('wrap.appendChild(b)')==1
+          js=js.replace('wrap.appendChild(b)','logo.appendChild(b)')
+          old2='b.addEventListener("click",function(){if(window.history.length>1)'
+          assert js.count(old2)==1
+          js=js.replace(old2,'b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(window.history.length>1)')
+          js=js.replace('mfBack v86','mfBack v87')
+          open('js/main-v87.js','w',encoding='utf-8').write(js)
+          css=open('css/monad-v61.css',encoding='utf-8').read()
+          add='\n/* monad-v62: back icon anchored under the banner logo itself */\n#mfBack{position:absolute;top:calc(100% - 6px);left:50%;transform:translateX(-50%);margin:0;z-index:6}\n#mfBack:hover,#mfBack:focus-visible{transform:translateX(-50%) translateY(-2px)}\n'
+          open('css/monad-v62.css','w',encoding='utf-8').write(css.rstrip()+add)
+          print('built main-v87.js',len(js))
+          PY
+          node --check js/main-v87.js
+          echo syntax-ok
+      - name: Commit built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/main-v87.js css/monad-v62.css
+          git commit -m "Build main-v87 and monad-v62: back icon anchored under banner logo"
+          git push
