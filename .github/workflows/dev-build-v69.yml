@@ -1,0 +1,39 @@
+name: dev-build-v69
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v69.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v69 and monad-v50 sidebar scale tuning
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          css = pathlib.Path('css/monad-v49.css').read_text(encoding='utf-8')
+          css = css.replace('scale system v49', 'scale system v50')
+          css += '''
+          @media (min-width:768px){
+            aside h2,.sidebar h2{font-size:clamp(19px,1vw + 11px,25px)!important;line-height:1.55!important}
+            aside .widget li,.sidebar .widget li{padding-block:clamp(10px,1vw,16px)}
+            main article img[alt="فينيل نوماد"]{width:clamp(300px,22vw,420px)!important;height:auto!important;max-width:92%!important}
+            a[href*="blog-page_249"],button[aria-label*="إذاعة موجيّة"]{font-size:clamp(13.5px,.35vw + 8px,16.5px)!important}
+            [aria-label="أدوات القراءة"] button{font-size:clamp(14px,.4vw + 8px,17px)!important;padding:8px!important}
+          }
+          '''
+          pathlib.Path('css/monad-v50.css').write_text(css, encoding='utf-8')
+          js = pathlib.Path('js/main-v68.js').read_text(encoding='utf-8')
+          js = js.replace('m-scale-49', 'm-scale-50').replace('scale v49', 'scale v50')
+          pathlib.Path('js/main-v69.js').write_text(js, encoding='utf-8')
+          print('built css/monad-v50.css and js/main-v69.js')
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add css/monad-v50.css js/main-v69.js
+          git commit -m "dev: main-v69/monad-v50 sidebar scale tuning" || echo "nothing to commit"
+          git push
