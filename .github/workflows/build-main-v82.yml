@@ -1,0 +1,27 @@
+name: build-main-v82
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, 'Create build-main-v82')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build v82
+        run: |
+          python3 - << 'PY'
+          import json,re
+          js=open('js/main-v78.js',encoding='utf-8').read();bs=chr(92)
+          a="b1.textContent='"+bs+"u00bb '";b="b2.textContent=' "+bs+"u00ab'"
+          print(js.count(a),js.count(b));assert js.count(a)>=1 and js.count(b)>=1
+          js=js.replace(a,"b1.textContent='"+bs+"u00ab '").replace(b,"b2.textContent=' "+bs+"u00bb'")
+          songs=json.load(open('songs.json',encoding='utf-8'));lst=songs if isinstance(songs,list) else songs.get('songs',[]);by={s['title']:s for s in lst};yid=by['Ya Man Hawa']['id']
+          js=re.sub(r'("/2024/11/tafasil\.html":\s*")[^"]+(")',r'\g<1>'+yid+r'\g<2>',js,count=1)
+          open('js/main-v82.js','w',encoding='utf-8').write(js);print('built v82')
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add js/main-v82.js
+          git commit -m 'Build main-v82 guillemets tafasil'
+          git push
