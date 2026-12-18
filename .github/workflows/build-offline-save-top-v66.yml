@@ -1,0 +1,46 @@
+name: build-offline-save-top-v66
+on:
+  push:
+    paths: ['.github/workflows/build-offline-save-top-v66.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build monad-v66.css
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          css = Path('css/monad-v65.css').read_text(encoding='utf-8')
+          css += '''
+          /* monad-v66: offline panel/banner + save-later moved beside galaxy */
+          .mf-article-topbar{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap}
+          .mf-save-top{position:static!important;float:none!important;margin:0!important;transform:none!important}
+          #mfOfflinePanel{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:99999;width:min(92vw,420px);box-sizing:border-box;padding:18px;border-radius:18px;background:var(--mf-card,#1c2430);color:var(--mf-text,#f3ead9);border:1px solid var(--mf-accent,#e07856);box-shadow:0 18px 50px rgba(0,0,0,.35);transition:transform .35s ease;font-family:inherit}
+          #mfOfflinePanel.show{transform:translate(-50%,0)}
+          #mfOfflinePanel h3{margin:0 0 8px;font-size:1.15rem}
+          #mfOfflinePanel p{margin:6px 0;line-height:1.7;font-size:.92rem}
+          #mfOfflinePanel .mf-off-note{opacity:.75;font-size:.82rem}
+          #mfOfflineBtn,#mfOfflineSim{display:block;width:100%;margin:10px 0 0;padding:12px;border-radius:999px;border:1px solid var(--mf-accent,#e07856);background:transparent;color:inherit;font:inherit;cursor:pointer}
+          #mfOfflineBtn{background:var(--mf-accent,#e07856);color:#fff}
+          #mfOfflineBtn:disabled{opacity:.55;cursor:wait}
+          #mfOfflineClose{position:absolute;top:8px;left:12px;background:none;border:none;color:inherit;font-size:1.4rem;cursor:pointer}
+          #mfOfflineBanner{position:fixed;top:0;left:0;right:0;z-index:99998;padding:8px 14px;text-align:center;background:var(--mf-accent,#e07856);color:#fff;font-size:.88rem;line-height:1.6}
+          #mfOfflineToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);z-index:100000;max-width:92vw;padding:11px 18px;border-radius:999px;background:rgba(20,24,32,.94);color:#f7efe0;transition:transform .3s ease;text-align:center;line-height:1.6}
+          #mfOfflineToast.show{transform:translate(-50%,0)}
+          body.mf-offline .mf-online-only{opacity:.45!important;pointer-events:none!important;filter:grayscale(.65)}
+          @media(max-width:640px){.mf-article-topbar{gap:6px}.mf-save-top{font-size:.82rem!important;padding:6px 12px!important}}
+          '''
+          Path('css/monad-v66.css').write_text(css, encoding='utf-8')
+          print('built monad-v66.css')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "monad-bot"
+          git config user.email "bot@monad.local"
+          git add css/monad-v66.css
+          git commit -m "offline panel + save-top styles (monad-v66)" || echo "nothing to commit"
+          git push
