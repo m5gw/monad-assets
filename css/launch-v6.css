@@ -1,0 +1,83 @@
+#monad-launch{position:fixed;inset:0;z-index:200000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--m-bg);color:var(--m-ink);text-align:center;overflow:hidden}
+#monad-launch .ml-fall{position:absolute;inset:-40px;pointer-events:none;will-change:transform}
+#monad-launch .ml-fall i{position:absolute;top:-4%;color:var(--m-title);font-style:normal;opacity:0;animation:mmFall linear infinite}
+@keyframes mmFall{0%{transform:translateY(0) rotate(0deg);opacity:0}8%{opacity:var(--o,.4)}92%{opacity:var(--o,.4)}100%{transform:translateY(112vh) rotate(160deg);opacity:0}}
+#monad-launch .ml-card{position:relative;max-width:520px;width:100%;padding:40px 28px;border:1px solid var(--m-title);border-radius:28px;background:var(--m-crystal-bg);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);will-change:transform}
+#monad-launch .ml-logo{position:relative;display:inline-grid;place-items:center;width:104px;height:104px;margin:0 auto;background:none;border:0;cursor:pointer;color:var(--m-title);-webkit-tap-highlight-color:transparent}
+#monad-launch .ml-logo svg{width:76px;height:76px;display:block;position:relative;z-index:1}
+#monad-launch .ml-halo{position:absolute;inset:6px;border-radius:50%;border:1.5px solid #FF8A70;opacity:0;pointer-events:none}
+#monad-launch .ml-logo.pulse .ml-halo{animation:mmHalo 1.1s ease-out}
+#monad-launch .ml-logo.pulse svg{animation:mmPulse 1.1s ease-out}
+@keyframes mmHalo{0%{transform:scale(.72);opacity:.95;box-shadow:0 0 0 0 rgba(255,138,112,.55)}100%{transform:scale(1.45);opacity:0;box-shadow:0 0 42px 18px rgba(255,138,112,0)}}
+@keyframes mmPulse{0%{transform:scale(1)}35%{transform:scale(1.09)}100%{transform:scale(1)}}
+#monad-launch .ml-burst{position:absolute;left:50%;top:50%;color:#FF8A70;font-style:normal;pointer-events:none;z-index:2}
+#monad-launch h1{font-family:'Fustat',sans-serif;font-weight:400;font-size:clamp(28px,7vw,40px);line-height:1.5;color:var(--m-title);margin:8px 0}
+#monad-launch p{font-size:16px;line-height:2;margin:0}
+#monad-launch .ml-line{min-height:3.6em;display:flex;align-items:center;justify-content:center;gap:6px;margin:16px auto 4px;max-width:38ch;padding:12px 16px;border:1px solid var(--m-gpanel-line);border-radius:18px;background:var(--m-insta-a);box-shadow:0 6px 18px var(--m-gpanel-shadow);font-size:calc(16.5px*.75);line-height:1.9;color:var(--m-ink);opacity:1;transition:opacity .9s ease}#monad-launch .ml-q{color:var(--m-title);font-size:1.3em;line-height:1;flex:none}#monad-launch .ml-quote{min-width:0}
+#monad-launch .ml-line.fade{opacity:0}
+#monad-launch .ml-ig{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:10px 22px;border:1px solid var(--m-title);border-radius:999px;color:var(--m-title);text-decoration:none;font-size:15px;background:var(--m-crystal-bg)}
+#monad-launch .ml-ig svg{width:18px;height:18px;display:block}
+#monad-launch .ml-wave{color:var(--m-title);margin-top:18px;line-height:0}#monad-launch .ml-wave svg{width:96px;height:14px}
+@media(prefers-reduced-motion:reduce){#monad-launch .ml-fall i{animation:none;opacity:.35}#monad-launch .ml-line{transition:none}}
+
+/* maintenance-v3: quote always one line (JS shrinks font to fit, brackets stay with text); trial countdown. */
+.ml-line{width:100%;max-width:100%!important;min-height:2.2em!important;flex-wrap:nowrap!important;white-space:nowrap!important;box-sizing:border-box}
+.ml-quote{font-family:var(--cfg-font-poem,'Year of Handcrafts',cursive);white-space:nowrap!important}
+.ml-q{flex:0 0 auto}
+.ml-count{margin:16px auto 4px;text-align:center}
+.ml-count-label{font-family:var(--cfg-font-poem,'Year of Handcrafts',cursive);font-size:18px;line-height:1.6;color:var(--m-ink);opacity:.88;margin-bottom:9px}
+.ml-count-row{display:flex;justify-content:center;gap:8px;direction:ltr}
+.ml-count-unit{min-width:58px;padding:8px 6px 6px;border:1px solid var(--m-gpanel-line);border-radius:14px;background:var(--m-crystal-bg);box-shadow:0 6px 18px var(--m-gpanel-shadow);box-sizing:border-box}
+.ml-count-num{font-family:'Fustat',sans-serif;font-size:26px;font-weight:700;line-height:1.15;color:var(--m-title);font-variant-numeric:tabular-nums}
+.ml-count-name{font-family:var(--cfg-font-poem,'Year of Handcrafts',cursive);font-size:16px;line-height:1.45;color:var(--m-ink)}
+@media (max-width:420px){.ml-count-row{gap:6px}.ml-count-unit{min-width:52px;padding:7px 4px 5px}.ml-count-num{font-size:22px}.ml-count-name{font-size:15px}}
+/* launch-v2: coral sunrise gate, no yellow, site mode vars only. */
+#monad-launch{overflow:hidden}
+#monad-launch .ml-sunrise{position:absolute;left:50%;bottom:-34vmin;width:72vmin;height:72vmin;border-radius:50%;transform:translateX(-50%) scale(.55);opacity:0;background:radial-gradient(circle,rgba(255,138,112,.95) 0%,rgba(255,111,97,.55) 38%,rgba(255,111,97,0) 72%);transition:opacity 1.6s ease,transform 1.6s ease;pointer-events:none}
+#monad-launch .ml-gate{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,transparent,rgba(255,111,97,.08));transition:transform 1.4s cubic-bezier(.22,1,.36,1);pointer-events:none}
+#monad-launch .ml-gate-r{right:0;border-left:1px solid var(--m-line)}
+#monad-launch .ml-gate-l{left:0;border-right:1px solid var(--m-line);transform:scaleX(-1)}
+#monad-launch.ml-open .ml-sunrise{opacity:1;transform:translateX(-50%) scale(1)}
+#monad-launch.ml-open .ml-gate-r{transform:translateX(102%)}
+#monad-launch.ml-open .ml-gate-l{transform:scaleX(-1) translateX(102%)}
+#monad-launch.ml-open .ml-fall{opacity:0;transition:opacity 1.4s ease}
+#monad-launch .ml-enter{display:none;margin-top:26px;padding:13px 34px;border-radius:999px;border:1.5px solid var(--m-accent);background:var(--m-accent);color:#fff;font-family:var(--cfg-font-body);font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 14px 34px rgba(255,111,97,.35);transition:transform .25s ease,opacity .25s ease}
+#monad-launch .ml-enter:hover{transform:translateY(-2px)}
+#monad-launch.ml-open .ml-enter{display:inline-block;animation:mlEnter .8s ease both}
+#monad-launch.ml-open .ml-count{opacity:.45}
+#monad-launch.ml-leaving{opacity:0;transition:opacity .7s ease}
+@keyframes mlEnter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:640px){#monad-launch .ml-enter{font-size:16px;padding:12px 30px}}
+@media(prefers-reduced-motion:reduce){#monad-launch .ml-sunrise,#monad-launch .ml-gate,#monad-launch .ml-enter{transition:none;animation:none}}
+/* launch-v3: poetic line stays inside its card. */
+#monad-launch .ml-line{max-width:calc(100% - 8px)!important;margin-inline:auto!important;box-sizing:border-box!important;overflow:hidden!important}#monad-launch .ml-quote{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}
+
+/* ===== Launch v6: المجرة تولد =====
+   Mars dust (coral) and Euphrates stars (teal) drift in from both
+   sides, meet at one point of light, and at zero (or via the secret
+   star) that point expands into a small rotating galaxy carrying
+   the enter button. Replaces the coral sunrise gates. */
+#monad-launch .ml-sunrise,#monad-launch .ml-gate{display:none!important}
+#monad-launch .ml-soon{font-size:clamp(21px,3.6vw,32px);font-weight:800;line-height:1.5;margin:14px 0 2px;text-align:center}
+#monad-launch .ml-galaxy{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#monad-launch .ml-dust{position:absolute;top:50%;width:52vmin;height:52vmin;margin-top:-26vmin;border-radius:50%;filter:blur(3px);opacity:.8;transition:transform 2.4s cubic-bezier(.2,.8,.2,1),opacity 2.4s}
+#monad-launch .ml-dust-mars{right:-16vmin;background:radial-gradient(circle,rgba(255,122,80,.95),rgba(255,80,60,.38) 45%,transparent 70%);animation:ml-drift-r 7s ease-in-out infinite alternate}
+#monad-launch .ml-dust-euphrates{left:-16vmin;background:radial-gradient(circle,rgba(64,224,208,.9),rgba(70,150,255,.36) 45%,transparent 70%);animation:ml-drift-l 8s ease-in-out infinite alternate}
+@keyframes ml-drift-r{from{transform:translate(0,-2vmin) scale(1)}to{transform:translate(-4vmin,2vmin) scale(1.08)}}
+@keyframes ml-drift-l{from{transform:translate(0,2vmin) scale(1.06)}to{transform:translate(4vmin,-2vmin) scale(1)}}
+#monad-launch.ml-open .ml-dust-mars{animation:none;transform:translate(-34vmin,0) scale(.22);opacity:.95}
+#monad-launch.ml-open .ml-dust-euphrates{animation:none;transform:translate(34vmin,0) scale(.22);opacity:.95}
+#monad-launch .ml-core{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 22px 7px rgba(255,210,160,.95),0 0 58px 22px rgba(120,200,255,.55);transition:transform 1.8s cubic-bezier(.2,.8,.2,1);animation:ml-pulse 2.6s ease-in-out infinite}
+@keyframes ml-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+#monad-launch.ml-open .ml-core{animation:none;transform:scale(3.2)}
+#monad-launch .ml-disc{position:absolute;left:50%;top:50%;width:min(76vmin,580px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 16%,rgba(255,138,112,.8) 26%,transparent 38%,rgba(96,220,255,.75) 52%,transparent 64%,rgba(255,210,160,.7) 78%,transparent 90%);filter:blur(6px);opacity:0;transform:translate(-50%,-50%) scale(.05) rotate(0deg);transition:opacity 2s,transform 2.6s cubic-bezier(.2,.8,.2,1)}
+#monad-launch .ml-disc::after{content:"";position:absolute;inset:18%;border-radius:50%;border:2px solid rgba(255,220,190,.55);transform:rotate(-18deg) scaleY(.42);box-shadow:0 0 34px rgba(120,200,255,.45)}
+#monad-launch.ml-open .ml-disc{opacity:.95;transform:translate(-50%,-50%) scale(1) rotate(170deg)}
+#monad-launch.ml-open .ml-card{box-shadow:0 0 70px rgba(255,150,110,.4),0 0 130px rgba(90,200,255,.3)}
+#monad-launch.ml-open .ml-enter{box-shadow:0 0 0 2px rgba(255,220,190,.8),0 0 34px rgba(255,150,110,.75),0 0 64px rgba(90,200,255,.55)}
+@media (prefers-reduced-motion:reduce){#monad-launch .ml-dust,#monad-launch .ml-core{animation:none}#monad-launch .ml-disc,#monad-launch .ml-dust,#monad-launch .ml-core{transition-duration:.01s}}
+
+/* v6: both dust clouds travel all the way to the central point. */
+#monad-launch.ml-open .ml-dust-mars{transform:translate(calc(-50vw + 10vmin),0) scale(.18)}
+#monad-launch.ml-open .ml-dust-euphrates{transform:translate(calc(50vw - 10vmin),0) scale(.18)}
+#monad-launch.ml-open .ml-card{backdrop-filter:blur(3px)}
