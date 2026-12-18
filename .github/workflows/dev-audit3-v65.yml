@@ -1,0 +1,37 @@
+name: dev-audit3-v65
+on:
+  push:
+    paths: ['.github/workflows/dev-audit3-v65.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit article structure
+        run: |
+          python3 - <<'PY'
+          import re, urllib.request
+          css=open('css/monad-v45.css',encoding='utf-8').read()
+          js=open('js/main-v64.js',encoding='utf-8').read()
+          print('js markers rt-plus',js.count('rt-plus'),'rt-minus',js.count('rt-minus'),'font-inc',js.count('font-inc'),'se()',js.count('se()'))
+          req=urllib.request.Request('https://xmonadx.blogspot.com/2026/12/6.html',headers={'User-Agent':'Mozilla/5.0'})
+          html=urllib.request.urlopen(req,timeout=30).read().decode('utf-8','replace')
+          for term in ['<article','post-body','entry-content','post-content','مهما بلغنا','rt-plus','read-tools']:
+              print(term,[m.start() for m in re.finditer(re.escape(term),html)][:8])
+          i=html.find('مهما بلغنا')
+          print('around text',repr(html[max(0,i-2500):i+500]))
+          styles='\n'.join(re.findall(r'<style[^>]*>(.*?)</style>',html,re.S|re.I))
+          def rules(label,s):
+              s=re.sub(r'/\*.*?\*/','',s,flags=re.S)
+              for sel,body in re.findall(r'([^{}]+)\{([^{}]+)\}',s):
+                  sel=' '.join(sel.split())
+                  parts=[p.strip() for p in sel.split(',')]
+                  hit=any(p in ('p','span','div','article','body') or any(t in p for t in ['.s1','.post-content','.entry','.post','article']) for p in parts)
+                  if hit and any(t in body for t in ['font-size','line-height','margin']):
+                      decl=';'.join(d.strip() for d in body.split(';') if any(t in d for t in ['font-size','line-height','margin']))
+                      print(label,'|',sel[-220:],'{',decl[:220],'}')
+          rules('EXT',css)
+          rules('INLINE',styles)
+          PY
