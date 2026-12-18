@@ -1,0 +1,43 @@
+name: dev-font-audit-456
+on:
+  push:
+    paths:
+      - '.github/workflows/dev-font-audit-456.yml'
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Font audit items 4 5 6 read only
+        run: |
+          python3 - <<'PY'
+          import pathlib, urllib.request, re
+          def ctx(name, text, tokens, width=220, maxn=4):
+              print('====', name)
+              for tok in tokens:
+                  idxs=[m.start() for m in re.finditer(re.escape(tok), text)][:maxn]
+                  print('---', tok, 'count', text.count(tok))
+                  for i in idxs:
+                      print(text[max(0,i-width):i+width].replace(chr(10),' ')[:width*2])
+          files={
+           'css/config-v9.css':['--cfg-font-body','--cfg-font-poem','--cfg-font-label','--cfg-font-title','Year of Handcrafts','@font-face'],
+           'css/monad-v33.css':['.mf-poem','.athar-poem','.lawha-poem','.mf-chip','.mf-go','.mw-go','.related-item','#monadSearch','.ms-poem','.ms-title','.mh-btn','.mh-mini','.mh-quote','.monad-quote-mark','.post-body p','.songs-page','button{','body{'],
+           'css/vars-v20.css':['.mf-chip','.related-item','#monadSearch','.mh-btn','.mh-quote','font-family'],
+           'js/main-v51.js':['mfResume','mfSaveArt','mf-chip','mw-go','related-item','monadSearch','ms-poem','mh-btn','mh-quote','mf-poem','monad-quote-mark','أكمل من حيث توقفت','احفظ لقراءة لاحقة','نصوص أخرى','صدّر','تصدير'],
+          }
+          for path,tokens in files.items():
+              ctx(path, pathlib.Path(path).read_text(encoding='utf-8'), tokens)
+          pages={
+           'bank':'https://xmonadx.blogspot.com/p/blog-page_249.html',
+           'athar':'https://xmonadx.blogspot.com/p/blog-page_615.html',
+           'lawha':'https://xmonadx.blogspot.com/p/blog-page_16.html',
+          }
+          phrases=['على ضفّة الفرات','جلسة','كلّ نصّ','حجرٌ يُلقى','اترك حجر','poem','songs-page']
+          for name,url in pages.items():
+              try:
+                  html=urllib.request.urlopen(url,timeout=20).read().decode('utf-8','ignore')
+              except Exception as e:
+                  print('==== page',name,'ERROR',e); continue
+              ctx('page '+name+' '+url, html, phrases, width=260, maxn=3)
+          PY
