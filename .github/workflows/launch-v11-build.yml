@@ -1,0 +1,57 @@
+name: launch-v11-build
+on:
+  push:
+    paths:
+      - '.github/workflows/launch-v11-build.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build launch-v11
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          root=pathlib.Path('.')
+          css=(root/'css/launch-v10.css').read_text(encoding='utf-8').replace('launch-v10','launch-v11')
+          css+='''
+          /* launch-v11: gate the dev host too; enter stays hidden until countdown ends; hide page behind gate from first paint */
+          #monad-launch:not(.ml-open) .ml-enter{display:none!important}
+          html.ml-gated body{visibility:hidden}
+          html.ml-gated #monad-launch{visibility:visible}
+          '''
+          (root/'css/launch-v11.css').write_text(css,encoding='utf-8')
+          js=(root/'js/launch-v10.js').read_text(encoding='utf-8').replace('launch-v10','launch-v11')
+          old_host=r"var isPublic=/(^|\.)majdonad\.space$/.test(location.hostname);"
+          new_host=r"var isPublic=/(^|\.)majdonad\.space$/.test(location.hostname)||location.hostname==='xmonadx.blogspot.com';"
+          assert old_host in js
+          js=js.replace(old_host,new_host,1)
+          old_show='if(!show)return;'
+          new_show="if(!show)return;document.documentElement.classList.add('ml-gated');"
+          assert old_show in js
+          js=js.replace(old_show,new_show,1)
+          old_append='document.body.appendChild(o);'
+          new_append="document.body.appendChild(o);try{new MutationObserver(function(){if(!document.getElementById('monad-launch'))document.documentElement.classList.remove('ml-gated')}).observe(document.body,{childList:true})}catch(e){}"
+          assert old_append in js
+          js=js.replace(old_append,new_append,1)
+          old_enter="o.querySelector('.ml-enter').addEventListener('click',function(){if(!preview)"
+          new_enter="o.querySelector('.ml-enter').addEventListener('click',function(){if(!opened)return;if(!preview)"
+          assert old_enter in js
+          js=js.replace(old_enter,new_enter,1)
+          old_leave="o.classList.add('ml-leaving');"
+          new_leave="document.documentElement.classList.remove('ml-gated');o.classList.add('ml-leaving');"
+          assert old_leave in js
+          js=js.replace(old_leave,new_leave,1)
+          assert 'xmonadx.blogspot.com' in js and 'ml-gated' in js and 'if(!opened)return;' in js
+          (root/'js/launch-v11.js').write_text(js,encoding='utf-8')
+          print('launch-v11',len(css),len(js))
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "monad-build"
+          git config user.email "actions@users.noreply.github.com"
+          git add css/launch-v11.css js/launch-v11.js
+          git diff --cached --quiet || git commit -m "launch-v11 gate dev host + hide enter until countdown ends"
+          git push
