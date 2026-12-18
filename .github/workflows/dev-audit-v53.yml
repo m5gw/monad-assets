@@ -1,0 +1,43 @@
+name: dev-audit-v53
+on:
+  push:
+    paths: ['.github/workflows/dev-audit-v53.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit image cards and songs intro
+        run: |
+          python3 - <<'PY'
+          import os, re, urllib.request
+          js=open('js/main-v52.js',encoding='utf-8').read()
+          css=open('css/monad-v34.css',encoding='utf-8').read()
+          print('SIZES',len(js),len(css),'v53exists',os.path.exists('js/main-v53.js'),'v35exists',os.path.exists('css/monad-v35.css'))
+          def ctx(label,s,terms,before=420,after=700,limit=5):
+              for term in terms:
+                  hits=[m.start() for m in re.finditer(re.escape(term),s)]
+                  print('\n==',label,repr(term),'hits',len(hits))
+                  for i in hits[:limit]:
+                      print(repr(s[max(0,i-before):i+after].replace('\n',' ')))
+          ctx('JS',js,['الفرات','المريخ','أغاني هذا الكون','الاستماع أثناء','sg-hero','blank','PopularPosts','popular-posts','item-thumbnail','post-thumbnail'],limit=4)
+          print('\n== CSS RULES')
+          rules=css.split('}')
+          shown=0
+          for r in rules:
+              if any(t in r for t in ['PopularPosts','popular-posts','item-thumbnail','item-title','post-thumbnail','entry-image','sg-hero','songs-hero']):
+                  print(repr((r+'}')[-900:])); shown+=1
+                  if shown>=40: break
+          print('css rules shown',shown)
+          req=urllib.request.Request('https://xmonadx.blogspot.com/',headers={'User-Agent':'Mozilla/5.0'})
+          html=urllib.request.urlopen(req,timeout=30).read().decode('utf-8','replace')
+          print('\nHOME len',len(html))
+          ctx('HOME',html,['blank.webp','PopularPosts','item-thumbnail','ماذا تفعل 6 سنوات'],before=900,after=900,limit=3)
+          print('\n== MUSIC LINKS')
+          for href,inner in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>',html,re.S):
+              text=re.sub('<[^>]+>',' ',inner)
+              if 'موسيق' in text or 'song' in href.lower() or 'music' in href.lower():
+                  print(href,repr(' '.join(text.split())))
+          PY
