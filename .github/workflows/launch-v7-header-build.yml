@@ -72,7 +72,7 @@ jobs:
             "for(var j=0;j<34;j++){var b=document.createElement('span');b.className='ml-bgstar';b.textContent=j%5?'\\u00b7':'\\u2727';"
             "b.style.left=(Math.random()*100)+'%';b.style.top=(Math.random()*100)+'%';"
             "b.style.fontSize=(7+Math.random()*8)+'px';b.style.animationDelay=(Math.random()*3)+'s';o.appendChild(b);}")
-          js, n = re.subn(r"var glyphs=.*?o\.appendChild\(s\);\}", lambda m: stars_js, js, flags=re.S)
+          js, n = re.subn(r"var stars=o\.querySelector\('\.ml-fall'\);.*?stars\.appendChild\(s\);\}", lambda m: stars_js, js, flags=re.S)
           assert n == 1, 'falling stars replacement failed'
           open_js = ("function openGate(){if(opened)return;opened=true;o.classList.add('ml-open');"
                      "var b=o.querySelector('.ml-enter');if(!b)return;b.disabled=true;"
