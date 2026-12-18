@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "generated": "2026-12-18",
+  "note": "مقال بلا ربط صريح يأخذ الأقرب مزاجاً من وسوم songs.json",
+  "articles": [
+    {
+      "path": "/2026/12/6.html",
+      "url": "https://xmonadx.blogspot.com/2026/12/6.html",
+      "title": "ماذا تفعل 6 سنوات؟",
+      "theme": "تحول وزمن",
+      "mood": "تأمل وصمود",
+      "song": {
+        "title": "كل يوم بقول",
+        "artist": "كلنا سوا",
+        "id": "Xl1sFfeYTFg"
+      },
+      "reason": "ست سنوات من التحول تُسمَع كصمودٍ يتجدد كل يوم.",
+      "explicit": false
+    },
+    {
+      "path": "/2026/11/blog-post.html",
+      "url": "https://xmonadx.blogspot.com/2026/11/blog-post.html",
+      "title": "مونولوج داخلي وقعدة على شط الفرات بالمريخ",
+      "theme": "فرات ومريخ ووحدة",
+      "mood": "تأمل وحنين",
+      "song": {
+        "title": "Nomad",
+        "artist": "Bedouin Burger",
+        "id": "A-Gpzeo0IbE"
+      },
+      "reason": "قعدة على شط الفرات بالمريخ: ترحال الهوية نفسه، وهي الأغنية الصريحة بآخر النص.",
+      "explicit": false
+    },
+    {
+      "path": "/2026/08/blog-post.html",
+      "url": "https://xmonadx.blogspot.com/2026/08/blog-post.html",
+      "title": "تعلمت السريانية لأنها لغة سوريا القديمة",
+      "theme": "جذور ولغة وسوريا",
+      "mood": "صفاء وحنين",
+      "song": {
+        "title": "Virgin",
+        "artist": "Aly Eissa",
+        "id": "eRn7aluRPoE"
+      },
+      "reason": "لغة قديمة تُستعاد بهدوء العود وصفائه.",
+      "explicit": false
+    },
+    {
+      "path": "/2025/04/blog-post.html",
+      "url": "https://xmonadx.blogspot.com/2025/04/blog-post.html",
+      "title": "الرسالة الأخيرة من عزيزي ديفو",
+      "theme": "رسالة ووداع وتعاطف",
+      "mood": "شوق وحنين",
+      "song": {
+        "title": "Ya Man Hawa",
+        "artist": "Bedouin Burger",
+        "id": "0af1ZgdEzbM"
+      },
+      "reason": "رسالة أخيرة لا يناسبها إلا وجد الهوى والشوق.",
+      "explicit": false
+    },
+    {
+      "path": "/2024/12/blog-post_23.html",
+      "url": "https://xmonadx.blogspot.com/2024/12/blog-post_23.html",
+      "title": "كُسّمْ الآخر",
+      "theme": "رفض وآخر وغضب",
+      "mood": "تمرد وحرية",
+      "song": {
+        "title": "Nomad",
+        "artist": "Bedouin Burger",
+        "id": "A-Gpzeo0IbE"
+      },
+      "reason": "رفض الآخر واختيار المدار الخاص: هوية لا تساوم.",
+      "explicit": false
+    },
+    {
+      "path": "/2024/11/blog-post_73.html",
+      "url": "https://xmonadx.blogspot.com/2024/11/blog-post_73.html",
+      "title": "ثُريّا الأفكار",
+      "theme": "أفكار وتوثيق",
+      "mood": "تأمل وصفاء",
+      "song": {
+        "title": "Virgin",
+        "artist": "Aly Eissa",
+        "id": "eRn7aluRPoE"
+      },
+      "reason": "أفكار تتجمع كثريا على عود هادئ.",
+      "explicit": false
+    },
+    {
+      "path": "/2024/11/tafasil.html",
+      "url": "https://xmonadx.blogspot.com/2024/11/tafasil.html",
+      "title": "تفاصيل",
+      "theme": "تفاصيل وقبول ومدينة",
+      "mood": "رقة وحلم",
+      "song": {
+        "title": "بتشبه الملاك",
+        "artist": "إلڤيس",
+        "id": "emjLXdsj6xA"
+      },
+      "reason": "حب التفاصيل الصغيرة بصورة ملائكية رقيقة.",
+      "explicit": false
+    },
+    {
+      "path": "/2024/11/blog-post_78.html",
+      "url": "https://xmonadx.blogspot.com/2024/11/blog-post_78.html",
+      "title": "هَارِب مِنْ القَدَر",
+      "theme": "قدر وهروب",
+      "mood": "ترحال وحرية",
+      "song": {
+        "title": "Nomad",
+        "artist": "Bedouin Burger",
+        "id": "A-Gpzeo0IbE"
+      },
+      "reason": "الهرب من القدر رحلة بدوي لا يستقر.",
+      "explicit": false
+    },
+    {
+      "path": "/2024/11/blog-post_1.html",
+      "url": "https://xmonadx.blogspot.com/2024/11/blog-post_1.html",
+      "title": "جثة معَ ورودٍ",
+      "theme": "موت ورثاء",
+      "mood": "حزن وصفاء",
+      "song": {
+        "title": "Virgin",
+        "artist": "Aly Eissa",
+        "id": "eRn7aluRPoE"
+      },
+      "reason": "رثاء صامت لا يحتاج كلمات، يكفيه العود.",
+      "explicit": false
+    },
+    {
+      "path": "/2024/11/blog-post.html",
+      "url": "https://xmonadx.blogspot.com/2024/11/blog-post.html",
+      "title": "موسيقى الثُّوّار",
+      "theme": "ثورة وانهيار",
+      "mood": "صمود وإصرار",
+      "song": {
+        "title": "كل يوم بقول",
+        "artist": "كلنا سوا",
+        "id": "Xl1sFfeYTFg"
+      },
+      "reason": "موسيقى الثوار صمود جماعي يقول كل يوم من جديد.",
+      "explicit": false
+    },
+    {
+      "path": "/2024/10/blog-post.html",
+      "url": "https://xmonadx.blogspot.com/2024/10/blog-post.html",
+      "title": "إسْرِقْ مِنَ اللهِ قَدَرَك",
+      "theme": "قدر وتمرد",
+      "mood": "حرية وإصرار",
+      "song": {
+        "title": "Nomad",
+        "artist": "Bedouin Burger",
+        "id": "A-Gpzeo0IbE"
+      },
+      "reason": "سرقة القدر فعل هوية وترحال ضد المكتوب.",
+      "explicit": false
+    }
+  ]
+}
