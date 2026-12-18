@@ -1,0 +1,33 @@
+#monadMaintenance{position:fixed;inset:0;z-index:200000;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--m-bg);color:var(--m-ink);text-align:center;overflow:hidden}
+#monadMaintenance .mm-fall{position:absolute;inset:-40px;pointer-events:none;will-change:transform}
+#monadMaintenance .mm-fall i{position:absolute;top:-4%;color:var(--m-title);font-style:normal;opacity:0;animation:mmFall linear infinite}
+@keyframes mmFall{0%{transform:translateY(0) rotate(0deg);opacity:0}8%{opacity:var(--o,.4)}92%{opacity:var(--o,.4)}100%{transform:translateY(112vh) rotate(160deg);opacity:0}}
+#monadMaintenance .mm-card{position:relative;max-width:520px;width:100%;padding:40px 28px;border:1px solid var(--m-title);border-radius:28px;background:var(--m-crystal-bg);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);will-change:transform}
+#monadMaintenance .mm-logo{position:relative;display:inline-grid;place-items:center;width:104px;height:104px;margin:0 auto;background:none;border:0;cursor:pointer;color:var(--m-title);-webkit-tap-highlight-color:transparent}
+#monadMaintenance .mm-logo svg{width:76px;height:76px;display:block;position:relative;z-index:1}
+#monadMaintenance .mm-halo{position:absolute;inset:6px;border-radius:50%;border:1.5px solid #FF8A70;opacity:0;pointer-events:none}
+#monadMaintenance .mm-logo.pulse .mm-halo{animation:mmHalo 1.1s ease-out}
+#monadMaintenance .mm-logo.pulse svg{animation:mmPulse 1.1s ease-out}
+@keyframes mmHalo{0%{transform:scale(.72);opacity:.95;box-shadow:0 0 0 0 rgba(255,138,112,.55)}100%{transform:scale(1.45);opacity:0;box-shadow:0 0 42px 18px rgba(255,138,112,0)}}
+@keyframes mmPulse{0%{transform:scale(1)}35%{transform:scale(1.09)}100%{transform:scale(1)}}
+#monadMaintenance .mm-burst{position:absolute;left:50%;top:50%;color:#FF8A70;font-style:normal;pointer-events:none;z-index:2}
+#monadMaintenance h1{font-family:'Fustat',sans-serif;font-weight:400;font-size:clamp(28px,7vw,40px);line-height:1.5;color:var(--m-title);margin:8px 0}
+#monadMaintenance p{font-size:16px;line-height:2;margin:0}
+#monadMaintenance .mm-line{min-height:3.6em;display:flex;align-items:center;justify-content:center;gap:6px;margin:16px auto 4px;max-width:38ch;padding:12px 16px;border:1px solid var(--m-gpanel-line);border-radius:18px;background:var(--m-insta-a);box-shadow:0 6px 18px var(--m-gpanel-shadow);font-size:calc(16.5px*.75);line-height:1.9;color:var(--m-ink);opacity:1;transition:opacity .9s ease}#monadMaintenance .mm-q{color:var(--m-title);font-size:1.3em;line-height:1;flex:none}#monadMaintenance .mm-quote{min-width:0}
+#monadMaintenance .mm-line.fade{opacity:0}
+#monadMaintenance .mm-ig{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:10px 22px;border:1px solid var(--m-title);border-radius:999px;color:var(--m-title);text-decoration:none;font-size:15px;background:var(--m-crystal-bg)}
+#monadMaintenance .mm-ig svg{width:18px;height:18px;display:block}
+#monadMaintenance .mm-wave{color:var(--m-title);margin-top:18px;line-height:0}#monadMaintenance .mm-wave svg{width:96px;height:14px}
+@media(prefers-reduced-motion:reduce){#monadMaintenance .mm-fall i{animation:none;opacity:.35}#monadMaintenance .mm-line{transition:none}}
+
+/* maintenance-v3: quote always one line (JS shrinks font to fit, brackets stay with text); trial countdown. */
+.mm-line{width:100%;max-width:100%!important;min-height:2.2em!important;flex-wrap:nowrap!important;white-space:nowrap!important;box-sizing:border-box}
+.mm-quote{font-family:var(--cfg-font-poem,'Year of Handcrafts',cursive);white-space:nowrap!important}
+.mm-q{flex:0 0 auto}
+.mm-count{margin:16px auto 4px;text-align:center}
+.mm-count-label{font-family:var(--cfg-font-poem,'Year of Handcrafts',cursive);font-size:18px;line-height:1.6;color:var(--m-ink);opacity:.88;margin-bottom:9px}
+.mm-count-row{display:flex;justify-content:center;gap:8px;direction:ltr}
+.mm-count-unit{min-width:58px;padding:8px 6px 6px;border:1px solid var(--m-gpanel-line);border-radius:14px;background:var(--m-crystal-bg);box-shadow:0 6px 18px var(--m-gpanel-shadow);box-sizing:border-box}
+.mm-count-num{font-family:'Fustat',sans-serif;font-size:26px;font-weight:700;line-height:1.15;color:var(--m-title);font-variant-numeric:tabular-nums}
+.mm-count-name{font-family:var(--cfg-font-poem,'Year of Handcrafts',cursive);font-size:16px;line-height:1.45;color:var(--m-ink)}
+@media (max-width:420px){.mm-count-row{gap:6px}.mm-count-unit{min-width:52px;padding:7px 4px 5px}.mm-count-num{font-size:22px}.mm-count-name{font-size:15px}}
