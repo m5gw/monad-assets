@@ -1,0 +1,28 @@
+name: build-back-icon-size-v88
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, 'build-back-icon-size-v88')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v88 and monad-v63
+        run: |
+          python3 - <<'PY'
+          js=open('js/main-v87.js',encoding='utf-8').read().replace('mfBack v87','mfBack v88')
+          open('js/main-v88.js','w',encoding='utf-8').write(js)
+          css=open('css/monad-v62.css',encoding='utf-8').read()
+          css=css.rstrip()+"\n/* monad-v63: back arrow keeps its own size inside the logo */\n#mfBack svg{width:18px!important;height:18px!important;flex:none}\n"
+          open('css/monad-v63.css','w',encoding='utf-8').write(css)
+          print('built')
+          PY
+          node --check js/main-v88.js
+      - name: Commit built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/main-v88.js css/monad-v63.css
+          git commit -m "Build main-v88 and monad-v63: back arrow size"
+          git push
