@@ -1,0 +1,36 @@
+name: dev-build-v72
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v72.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v72 and monad-v53 sidebar column titles
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          css = pathlib.Path('css/monad-v52.css').read_text(encoding='utf-8')
+          css = css.replace('scale system v52', 'scale system v53')
+          css += '''
+          @media (min-width:768px){
+            main .monad-col-lg-4 .entry-title,main .monad-col-lg-4 .entry-title a,main .monad-col-lg-4 article h2,main .monad-col-lg-4 h2,main .monad-col-lg-4 h2 a{font-size:clamp(19px,1vw + 11px,25px)!important;line-height:1.55!important}
+            main .monad-col-lg-4 article{padding:clamp(18px,1.6vw,28px)!important}
+          }
+          '''
+          pathlib.Path('css/monad-v53.css').write_text(css, encoding='utf-8')
+          js = pathlib.Path('js/main-v71.js').read_text(encoding='utf-8')
+          js = js.replace('m-scale-52', 'm-scale-53').replace('scale v52', 'scale v53')
+          pathlib.Path('js/main-v72.js').write_text(js, encoding='utf-8')
+          print('built css/monad-v53.css and js/main-v72.js')
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add css/monad-v53.css js/main-v72.js
+          git commit -m "dev: main-v72/monad-v53 sidebar column titles" || echo "nothing to commit"
+          git push
