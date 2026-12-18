@@ -1,0 +1,38 @@
+name: build-main-v77
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, 'Create build-main-v77')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build v77
+        run: |
+          python3 - << 'PY'
+          import json
+          js=open('js/main-v74.js',encoding='utf-8').read()
+          sel='document.querySelector("article.post .post-body")';print('sel',js.count(sel))
+          js=js.replace(sel,'document.querySelector("article.post .post-body, .post-body, article")',1)
+          songs=json.load(open('songs.json',encoding='utf-8'));lst=songs if isinstance(songs,list) else songs.get('songs',[]);by={s['title']:s for s in lst}
+          arts=json.load(open('article-songs.json',encoding='utf-8'))
+          for a in arts['articles']:
+              if a['path']=='/2024/11/tafasil.html':
+                  oldid=a['song']['id'];s=by['Ya Man Hawa']
+                  a['song']={'title':'Ya Man Hawa','artist':s.get('artist'),'id':s['id']};a['explicit']=True;a['reason']='هي الأغنية الصريحة على ضفّة النص: هوى وشوق يناسب تفاصيل الحب الصغيرة.'
+                  js=js.replace('"/2024/11/tafasil.html":"'+oldid+'"','"/2024/11/tafasil.html":"'+s['id']+'"')
+          json.dump(arts,open('article-songs.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+          extra=open('.github/workflows/build-main-v76.yml',encoding='utf-8').read()
+          i=extra.find("extra='''")+9;j=extra.find("'''",i);code=extra[i:j].replace('v76','v77');code=code.replace(chr(92)+'n',chr(10))
+          open('js/main-v77.js','w',encoding='utf-8').write(js+code)
+          css=open('css/monad-v55.css',encoding='utf-8').read()
+          css+='''\n/* lawha align v56 */.lawha-intro{text-align:right!important;direction:rtl!important}.lawha-intro-poem,.lawha-intro-plain{text-align:right!important}.lawha-intro-plain{padding-inline-start:28px!important}\n#monad-quote{direction:rtl!important;unicode-bidi:isolate}\n'''
+          open('css/monad-v56.css','w',encoding='utf-8').write(css)
+          print('built v77',len(code))
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add article-songs.json js/main-v77.js css/monad-v56.css
+          git commit -m 'Build main-v77 reading guillemets lawha'
+          git push
