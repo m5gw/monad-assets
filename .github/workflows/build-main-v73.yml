@@ -19,11 +19,11 @@ jobs:
            'Nomad':{'themes':['هوية','ترحال','انتماء','صحراء'],'moods':['حنين','تأمل','دفء','حرية'],'note':'أغنية الهوية والترحال؛ بدوين برغر بمزج بدوي إلكتروني.'},
            'Ya Man Hawa':{'themes':['عشق','هوى','شوق'],'moods':['حنين','ليل','وجد'],'note':'من عنوانها: هوى وشوق، مزاج ليلي وجداني؛ الكلمات غير مؤكدة هنا.'},
            'Virgin':{'themes':['نقاء','بداية','عود'],'moods':['هدوء','تأمل','صفاء'],'note':'عود علي عيسى كما يوحي الفنان والعنوان؛ بلا كلمات مؤكدة.'},
-           'كل يوم يقول':{'themes':['صمود','أمل','يوميات','سوريا'],'moods':['دفء','إصرار','طمأنينة'],'note':'كلنا سوا؛ صمود يومي وأمل متجدد من العنوان وروح الفرقة.'},
+           'كل يوم بقول':{'themes':['صمود','أمل','يوميات','سوريا'],'moods':['دفء','إصرار','طمأنينة'],'note':'كلنا سوا؛ صمود يومي وأمل متجدد من العنوان وروح الفرقة.'},
            'بتشبه الملاك':{'themes':['حب','إعجاب','ملاك'],'moods':['رومانسية','حلم','رقة'],'note':'إعجاب رومانسي بصورة الملاك من العنوان؛ الكلمات غير مؤكدة هنا.'}}
           songs=json.loads((root/'songs.json').read_text(encoding='utf-8'))
           def sid(s):
-              m=re.search(r'(?:v=|youtu\.be/|embed/)([A-Za-z0-9_-]{6,})',s.get('src',''))
+              m=re.search(r'(?:v=|youtu\.be/|embed/)([A-Za-z0-9_-]{6,})',(s.get('src') or s.get('youtube','')))
               return s.get('id') or (m.group(1) if m else '')
           for s in songs:
               t=tags.get(s['title'])
@@ -32,7 +32,7 @@ jobs:
           (root/'songs.json').write_text(json.dumps(songs,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
           by={s['title']:s for s in songs}
           arts=[
-           ('/2026/12/6.html','ماذا تفعل 6 سنوات؟','تحول وزمن','تأمل وصمود','كل يوم يقول','ست سنوات من التحول تُسمَع كصمودٍ يتجدد كل يوم.'),
+           ('/2026/12/6.html','ماذا تفعل 6 سنوات؟','تحول وزمن','تأمل وصمود','كل يوم بقول','ست سنوات من التحول تُسمَع كصمودٍ يتجدد كل يوم.'),
            ('/2026/11/blog-post.html','مونولوج داخلي وقعدة على شط الفرات بالمريخ','فرات ومريخ ووحدة','تأمل وحنين','Nomad','قعدة على شط الفرات بالمريخ: ترحال الهوية نفسه، وهي الأغنية الصريحة بآخر النص.'),
            ('/2026/08/blog-post.html','تعلمت السريانية لأنها لغة سوريا القديمة','جذور ولغة وسوريا','صفاء وحنين','Virgin','لغة قديمة تُستعاد بهدوء العود وصفائه.'),
            ('/2025/04/blog-post.html','الرسالة الأخيرة من عزيزي ديفو','رسالة ووداع وتعاطف','شوق وحنين','Ya Man Hawa','رسالة أخيرة لا يناسبها إلا وجد الهوى والشوق.'),
@@ -41,7 +41,7 @@ jobs:
            ('/2024/11/tafasil.html','تفاصيل','تفاصيل وقبول ومدينة','رقة وحلم','بتشبه الملاك','حب التفاصيل الصغيرة بصورة ملائكية رقيقة.'),
            ('/2024/11/blog-post_78.html','هَارِب مِنْ القَدَر','قدر وهروب','ترحال وحرية','Nomad','الهرب من القدر رحلة بدوي لا يستقر.'),
            ('/2024/11/blog-post_1.html','جثة معَ ورودٍ','موت ورثاء','حزن وصفاء','Virgin','رثاء صامت لا يحتاج كلمات، يكفيه العود.'),
-           ('/2024/11/blog-post.html','موسيقى الثُّوّار','ثورة وانهيار','صمود وإصرار','كل يوم يقول','موسيقى الثوار صمود جماعي يقول كل يوم من جديد.'),
+           ('/2024/11/blog-post.html','موسيقى الثُّوّار','ثورة وانهيار','صمود وإصرار','كل يوم بقول','موسيقى الثوار صمود جماعي يقول كل يوم من جديد.'),
            ('/2024/10/blog-post.html','إسْرِقْ مِنَ اللهِ قَدَرَك','قدر وتمرد','حرية وإصرار','Nomad','سرقة القدر فعل هوية وترحال ضد المكتوب.')]
           bodies={}
           try:
@@ -66,7 +66,7 @@ jobs:
           if(!/^\\/\\d{4}\\/\\d{2}\\/[^\\/]+\\.html$/.test(p))return;
           try{if(sessionStorage.getItem('monadArticleSong:'+p))return;}catch(e){}
           function score(){var el=document.querySelector('.post-body')||document.body;var text=(document.title+' '+(el.innerText||'')).toLowerCase();
-          fetch('https://cdn.jsdelivr.net/gh/m5gw/monad-assets@main/songs.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(songs){var best=null,bs=-1;songs.forEach(function(s){var sc=0;(s.themes||[]).concat(s.moods||[]).forEach(function(t){if(text.indexOf(String(t).toLowerCase())>-1)sc+=2;});if(sc>bs){bs=sc;best=s;}});if(!best)return;var m=String(best.src||'').match(/(?:v=|youtu\\.be\\/|embed\\/)([A-Za-z0-9_-]{6,})/);var id=best.id||(m&&m[1]);if(!id)return;try{sessionStorage.setItem('monadArticleSong:'+p,id);}catch(e){}setSong(id);location.reload();}).catch(function(){});}
+          fetch('https://cdn.jsdelivr.net/gh/m5gw/monad-assets@main/songs.json',{cache:'no-cache'}).then(function(r){return r.json();}).then(function(songs){var best=null,bs=-1;songs.forEach(function(s){var sc=0;(s.themes||[]).concat(s.moods||[]).forEach(function(t){if(text.indexOf(String(t).toLowerCase())>-1)sc+=2;});if(sc>bs){bs=sc;best=s;}});if(!best)return;var m=String(best.youtube||best.src||'').match(/(?:v=|youtu\\.be\\/|embed\\/)([A-Za-z0-9_-]{6,})/);var id=best.id||(m&&m[1]);if(!id)return;try{sessionStorage.setItem('monadArticleSong:'+p,id);}catch(e){}setSong(id);location.reload();}).catch(function(){});}
           if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',score);else score();})();
           '''.replace('__MAP__',json.dumps(amap))
           js=(root/'js/main-v72.js').read_text(encoding='utf-8')
