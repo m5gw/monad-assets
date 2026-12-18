@@ -1,0 +1,75 @@
+name: dev-build-v58
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v58.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build v58 quote fit from v57 and monad-v38
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          css = Path('css/monad-v38.css').read_text(encoding='utf-8')
+          js = Path('js/main-v57.js').read_text(encoding='utf-8')
+          assert 'monad-resume-done-v54' in js, '100% resume fix missing in main-v57 base'
+          assert 'monad-no-image-card-v53' in js, 'broken-image fix missing in main-v57 base'
+          assert 'mq-v58' not in js and 'mq-v58' not in css, 'v58 leaked into base'
+          css_add = r'''
+          /* mq-v58: one line always; JS-measured size wins over the old fixed 14px !important rule. */
+          #HTML1{box-sizing:border-box!important;max-width:100%!important}
+          #monad-quote{font-family:var(--cfg-font-poem)!important;font-size:var(--mq-size,14px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;display:block!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;text-align:center!important;line-height:1.9!important}
+          #monad-quote .mq-b{font-family:var(--cfg-font-poem)!important;color:var(--accent)!important}
+          @media(max-width:700px){#HTML1{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;margin-inline:auto!important}}
+          '''
+          js_add = r'''
+          /* mq-v58: root fix. Clone detaches widget+v57 handlers; random short line is measured in the hand font, size set with !important, refit after font load/resize. Quotes are inside the measurement. */
+          (function(){
+          'use strict';
+          var old=document.getElementById('monad-quote');
+          if(!old||!old.parentNode)return;
+          function clean(t){return String(t||'').replace(/[\u00ab\u00bb]/g,'').replace(/\s+/g,' ').trim();}
+          var curated=[{text:clean(old.textContent),title:old.getAttribute('data-title')||'',href:old.getAttribute('href')||''}];
+          Array.prototype.forEach.call(document.querySelectorAll('.monad-q'),function(s){curated.push({text:clean(s.textContent),title:s.getAttribute('data-title')||'',href:''});});
+          var q=old.cloneNode(false);q.removeAttribute('style');q.className=(q.className?q.className+' ':'')+'mq-v58';
+          old.parentNode.replaceChild(q,old);
+          q.style.opacity='0';q.style.transition='opacity .35s ease';
+          var current=null,lastList=[];
+          function render(item){current=item;q.textContent='';var b1=document.createElement('span');b1.className='mq-b';b1.textContent='\u00bb ';var mid=document.createElement('span');mid.className='mq-t';mid.textContent=item.text;var b2=document.createElement('span');b2.className='mq-b';b2.textContent=' \u00ab';q.appendChild(b1);q.appendChild(mid);q.appendChild(b2);if(item.href)q.href=item.href;if(item.title)q.setAttribute('data-title',item.title);q.title='اضغط لتصل إلى النص الذي جاء منه هذا السطر';}
+          function measure(){var r=document.createRange();r.selectNodeContents(q);return r.getBoundingClientRect().width;}
+          function setSize(s){q.style.setProperty('--mq-size',s+'px');q.style.setProperty('font-size',s+'px','important');q.style.setProperty('font-family','var(--cfg-font-poem)','important');q.style.setProperty('white-space','nowrap','important');}
+          function fit(){if(!q.clientWidth||!q.textContent)return false;var avail=q.clientWidth-2,lo=7,hi=16.5;setSize(hi);if(measure()<=avail)return true;for(var i=0;i<26;i++){var m=(lo+hi)/2;setSize(m);if(measure()<=avail)lo=m;else hi=m;}setSize(Math.floor(lo*10)/10);return measure()<=avail;}
+          function fitsAt(min){if(!q.clientWidth)return false;setSize(min);return measure()<=q.clientWidth-2;}
+          function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+          function choose(list){if(!list||!list.length)return false;lastList=list.slice();var pool=shuffle(list.slice()),shortest=pool[0];for(var i=0;i<pool.length;i++){if(pool[i].text.length<shortest.text.length)shortest=pool[i];render(pool[i]);if(fitsAt(11)){fit();q.style.opacity='1';return true;}}render(shortest);fit();q.style.opacity='1';return true;}
+          function sentences(html){var doc=new DOMParser().parseFromString(String(html||''),'text/html');Array.prototype.forEach.call(doc.querySelectorAll('script,style,img,figure,figcaption,table,iframe'),function(n){n.remove();});var blocks=Array.prototype.map.call(doc.querySelectorAll('p'),function(p){return p.textContent;});if(!blocks.join(' ').trim())blocks=[doc.body?doc.body.textContent:''];var out=[],seen={};blocks.forEach(function(block){String(block||'').replace(/[\u00ab\u00bb]/g,' ').match(/[^.!؟…]+[.!؟…]?/g)||[].forEach(function(part){var s=part.replace(/https?:\/\/\S+/g,'').replace(/[^\u0600-\u06FF\s.,،؛؟!…:\-]/g,'').replace(/\s+/g,' ').trim();var letters=(s.match(/[A-Za-z\u0600-\u06FF]/g)||[]).length;var arabic=(s.match(/[\u0600-\u06FF]/g)||[]).length;if(s.length>=14&&s.length<=52&&letters&&arabic/letters>0.75&&!seen[s]){seen[s]=1;out.push(s);}});});return out;}
+          function fallback(){var list=[];curated.forEach(function(c){sentences(c.text).forEach(function(s){list.push({text:s,title:c.title,href:c.href});});});if(!list.length)list=curated.filter(function(c){return c.text;});choose(list);}
+          function refit(){if(!current)return;render(current);if(fitsAt(11))fit();else if(lastList.length)choose(lastList);else fit();}
+          window.addEventListener('resize',function(){setTimeout(refit,60);});
+          window.addEventListener('orientationchange',function(){setTimeout(refit,120);});
+          if(window.ResizeObserver&&q.parentElement)new ResizeObserver(function(){refit();}).observe(q.parentElement);
+          if(document.fonts&&document.fonts.load){document.fonts.load('16px "Year of Handcrafts"').then(function(){refit();}).catch(function(){});document.fonts.ready.then(function(){refit();}).catch(function(){});}
+          var done=false;setTimeout(function(){if(!done){done=true;fallback();}},2600);
+          fetch('/feeds/posts/default?alt=json&max-results=50').then(function(r){return r.json();}).then(function(data){if(done)return;var entries=shuffle(((data.feed||{}).entry||[]).slice()),list=[];entries.forEach(function(e){var title=(e.title||{}).$t||'';var link=((e.link||[]).filter(function(l){return l.rel==='alternate';})[0]||{}).href||'';var href=link;try{href=new URL(link).pathname;}catch(_){}sentences(((e.content||e.summary||{}).$t)||'').forEach(function(s){list.push({text:s,title:title,href:href});});});done=true;if(list.length)choose(list);else fallback();}).catch(function(){if(!done){done=true;fallback();}});
+          })();
+          '''
+          Path('css/monad-v39.css').write_text(css.rstrip()+'\n'+css_add.strip()+'\n',encoding='utf-8')
+          Path('js/main-v58.js').write_text(js.rstrip()+'\n'+js_add.strip()+'\n',encoding='utf-8')
+          print('built monad-v39.css and main-v58.js')
+          PY
+          node --check js/main-v58.js
+          grep -q 'mq-v58' js/main-v58.js
+          grep -q 'mq-v58' css/monad-v39.css
+          grep -q 'monad-resume-done-v54' js/main-v58.js
+          grep -q 'monad-no-image-card-v53' js/main-v58.js
+      - name: Commit v58 files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add js/main-v58.js css/monad-v39.css
+          git diff --cached --quiet || git commit -m 'Dev v58/v39: measured one-line quote fit at root'
+          git push
