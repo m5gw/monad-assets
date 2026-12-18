@@ -1,0 +1,24 @@
+name: probe4
+on: push
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: contains(github.event.head_commit.message, 'Create probe4')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: probe
+        run: |
+          python3 - << 'PY'
+          import json,re,urllib.request,html
+          feed=json.load(urllib.request.urlopen('https://xmonadx.blogspot.com/feeds/posts/default?alt=json&max-results=50'))
+          for e in feed['feed'].get('entry',[]):
+              title=e['title']['$t'];body=re.sub('<[^>]+>',' ',e.get('content',{}).get('$t',''));body=html.unescape(re.sub(r'\s+',' ',body))
+              i=body.find('ضف')
+              print(title,'|',body[max(0,i-40):i+220] if i>-1 else 'NO')
+              g=[m.start() for m in re.finditer('[«»]',body)]
+              print(' guil',len(g),[body[max(0,j-30):j+40] for j in g[:3]])
+          js=open('js/main-v74.js',encoding='utf-8').read();print('punct',js[js.find('guillemets'):js.find('guillemets')+700])
+          print(open('article-songs.json',encoding='utf-8').read()[:2000])
+          PY
