@@ -1,0 +1,92 @@
+name: dev-build-v53
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v53.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v53 and monad-v35 from v52 and v34
+        run: |
+          python3 - <<'PY'
+          import os
+          assert not os.path.exists('js/main-v53.js'), 'main-v53 already exists'
+          assert not os.path.exists('css/monad-v35.css'), 'monad-v35 already exists'
+          js=open('js/main-v52.js',encoding='utf-8').read()
+          css=open('css/monad-v34.css',encoding='utf-8').read()
+          assert 'monad-no-image-card-v53' not in js
+          assert 'monad-no-image-card-v35' not in css
+          js_patch=r'''
+          /* monad-no-image-card-v53: no-image or broken-image cards lose the image column; title takes full width. Popular list, article cards, related items. */
+          ;(function(){
+            var CARD='.PopularPosts li,.popular-posts li,.list-post .post,.grid-post .post,.related-item,.featured-posts .post';
+            var THUMB='.post-thumb img,.entry-image img,.related-item-thumbnail img,.post-image-holder img,img.post-image';
+            function isBlank(u){return !u||/(^|\/)blank\.(gif|webp|png|jpe?g)(\?|#|$)/i.test(u)||u.indexOf('resources.blogblog.com/img/blank')>-1;}
+            function mark(img){
+              if(!img||!img.closest)return;
+              var card=img.closest(CARD);if(!card)return;
+              var ds=img.getAttribute('data-src')||'',src=img.getAttribute('src')||'',real=ds||src;
+              if(isBlank(real)){card.classList.add('monad-no-image');return;}
+              if(img.complete&&src&&src.indexOf('data:image')!==0){
+                if(img.naturalWidth===0)card.classList.add('monad-no-image');
+                else if(img.naturalWidth>0)card.classList.remove('monad-no-image');
+              }
+            }
+            function scan(root){
+              if(!root)return;var cards=[];
+              if(root.nodeType===1&&root.matches&&root.matches(CARD))cards.push(root);
+              if(root.querySelectorAll)root.querySelectorAll(CARD).forEach(function(c){cards.push(c);});
+              cards.forEach(function(card){
+                var imgs=card.querySelectorAll(THUMB);
+                if(!imgs.length)card.classList.add('monad-no-image');
+                imgs.forEach(mark);
+              });
+            }
+            document.addEventListener('error',function(e){
+              var t=e.target;
+              if(t&&t.tagName==='IMG'&&t.matches&&t.matches(THUMB)&&t.closest){
+                var c=t.closest(CARD);if(c)c.classList.add('monad-no-image');
+              }
+            },true);
+            document.addEventListener('load',function(e){
+              var t=e.target;if(t&&t.tagName==='IMG')mark(t);
+            },true);
+            function init(){scan(document);}
+            if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+            window.addEventListener('load',init);
+            if(window.MutationObserver){
+              new MutationObserver(function(muts){
+                muts.forEach(function(m){
+                  if(m.type==='attributes'&&m.target&&m.target.tagName==='IMG')mark(m.target);
+                  if(m.addedNodes)m.addedNodes.forEach(function(n){if(n.nodeType===1)scan(n);});
+                });
+              }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src','data-src']});
+            }
+          })();
+          '''
+          css_patch=r'''
+          /* monad-no-image-card-v35: no black box, no broken-image mark; title full width. */
+          .PopularPosts li.monad-no-image>.post-thumb,.popular-posts li.monad-no-image>.post-thumb,.PopularPosts li:has(>.post-thumb img[data-src*="blank."])>.post-thumb,.PopularPosts li:has(>.post-thumb img[src*="blank."])>.post-thumb,.list-post .post.monad-no-image .entry-image,.grid-post .post.monad-no-image .entry-image,.list-post .post:has(.entry-image img[data-src*="blank."]) .entry-image,.list-post .post:has(.entry-image img[src*="blank."]) .entry-image,.related-item.monad-no-image .related-item-thumbnail,.related-item:has(.related-item-thumbnail img[src*="blank."]) .related-item-thumbnail,.related-item:has(.related-item-thumbnail img[data-src*="blank."]) .related-item-thumbnail,.featured-posts .post.monad-no-image .post-thumb{display:none!important}
+          .monad-no-image .post-thumb img,.monad-no-image .entry-image img,.monad-no-image .related-item-thumbnail img{display:none!important}
+          .PopularPosts li.monad-no-image>*:not(.post-thumb),.popular-posts li.monad-no-image>*:not(.post-thumb),.PopularPosts li:has(>.post-thumb img[data-src*="blank."])>*:not(.post-thumb),.PopularPosts li:has(>.post-thumb img[src*="blank."])>*:not(.post-thumb){flex:1 1 auto!important;width:100%!important;max-width:100%!important;margin-inline:0!important}
+          .list-post .post.monad-no-image .post-content,.grid-post .post.monad-no-image .post-content,.list-post .post:has(.entry-image img[data-src*="blank."]) .post-content,.list-post .post:has(.entry-image img[src*="blank."]) .post-content{flex:0 0 100%!important;width:100%!important;max-width:100%!important}
+          .related-item.monad-no-image>*:not(.related-item-thumbnail){width:100%!important;max-width:100%!important}
+          .PopularPosts li.monad-no-image .entry-title,.PopularPosts li.monad-no-image .post-title,.PopularPosts li.monad-no-image .item-title,.list-post .post.monad-no-image .entry-title,.grid-post .post.monad-no-image .entry-title,.related-item.monad-no-image .related-item-title{width:100%!important;max-width:100%!important}
+          '''
+          new_js=js.rstrip()+'\n'+js_patch.strip()+'\n'
+          new_css=css.rstrip()+'\n'+css_patch.strip()+'\n'
+          assert 'monad-no-image-card-v53' in new_js and 'blank' in new_js
+          assert 'monad-no-image-card-v35' in new_css and ':has(' in new_css
+          open('js/main-v53.js','w',encoding='utf-8').write(new_js)
+          open('css/monad-v35.css','w',encoding='utf-8').write(new_css)
+          print('built main-v53',len(js),'->',len(new_js),'monad-v35',len(css),'->',len(new_css))
+          PY
+          node --check js/main-v53.js
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add js/main-v53.js css/monad-v35.css
+          git commit -m 'Dev v53/v35: no-image and broken-image cards without image column'
+          git push
