@@ -1,0 +1,68 @@
+name: dev-bank-all-v51
+on:
+  push:
+    paths:
+      - '.github/workflows/dev-bank-all-v51.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v51 and monad-v33 from v50/v32
+        run: |
+          if [ -e js/main-v51.js ] || [ -e css/monad-v33.css ]; then echo 'target exists'; exit 1; fi
+          python3 - <<'PY'
+          import pathlib
+          js = pathlib.Path('js/main-v50.js').read_text(encoding='utf-8')
+          pairs = [
+          ('var r=[{id:"A-Gpzeo0IbE"', 'var i=[{id:"A-Gpzeo0IbE"'),
+          ('en:"Nomad - Bedouin Burger"}],i=r.concat([{id:"0af1ZgdEzbM"', 'en:"Nomad - Bedouin Burger"},{id:"0af1ZgdEzbM"'),
+          ('en:"Bteshbeh El Malak - Elvis"}]),s="nomad";', 'en:"Bteshbeh El Malak - Elvis"}];'),
+          ('if(n.length){i=n;if("songs"===s&&!d)l=i;window.MonadRadio&&(window.MonadRadio.playlist=l);', 'if(n.length){var cur=l[c]&&l[c].id;i=n;l=i;for(var qi=0;qi<i.length;qi++)if(i[qi].id===cur){c=qi;break}window.MonadRadio&&(window.MonadRadio.playlist=l);'),
+          ('try{s="songs"===localStorage.getItem("monadRadioMode")?"songs":"nomad"}catch(e){}var l="songs"===s?i:r,c=0,d=!1,u=!1,m=null,f=!1,h=!1,p=0,v=!1,g=!1;', 'var l=i,c=0,d=!1,u=!1,m=null,f=!1,h=!1,p=0,v=!1;'),
+          ('l.indexOf(i[b])<0&&(l=i,g=!0),c=l.indexOf(i[b]),', 'c=b,'),
+          ('else g&&"songs"!==s?(g=!1,l=r,window.MonadRadio&&(window.MonadRadio.playlist=l),N(0,!0)):l.length>1?F():(d=!1,u=!1,A("idle"))', 'else l.length>1?F():(d=!1,u=!1,A("idle"))'),
+          ('function N(e,t){g=!1,c=(e+l.length)%l.length,', 'function N(e,t){c=(e+l.length)%l.length,'),
+          ('<div class="sp-radiomode"><p>الإذاعة الموجيّة هي الضوء المتبقي من انفجار موناد الأول. اختر مدارك: أغنية واحدة ترافقك، أو الضفّة كلها تدور حولك.</p><div class="sp-mode-row"><button type="button" id="spModeNomad" aria-pressed="true">نوماد فقط</button><button type="button" id="spModeSongs" aria-pressed="false">كل أغاني الضفة</button></div></div>', ''),
+          ('var S=e.querySelector("#spModeNomad"),M=e.querySelector("#spModeSongs");S.addEventListener("click",function(){_("nomad")}),M.addEventListener("click",function(){_("songs")}),T(),e.querySelector("#spNext")', 'e.querySelector("#spNext")'),
+          ('}else{var k="songs"===s?i:r;l!==k&&g?A(d?"playing":u?"loading":"idle"):l!==k&&(l=k,window.MonadRadio.playlist=l,c>=l.length||l===r&&0!==c?N(0,u||d):A(d?"playing":u?"loading":"idle"))}', '}else{l!==i&&(l=i,window.MonadRadio.playlist=l,c>=l.length?N(0,u||d):A(d?"playing":u?"loading":"idle"))}'),
+          ('function T(){S.setAttribute("aria-pressed","nomad"===s?"true":"false"),M.setAttribute("aria-pressed","songs"===s?"true":"false")}function _(e){g=!1,s=e;try{localStorage.setItem("monadRadioMode",e)}catch(e){}T()}', ''),
+          ('radio:"monadRadioMode",', ''),
+          ('"nomad"!==t.radio&&"songs"!==t.radio||(e(E.radio,t.radio),n++);', ''),
+          ]
+          for old, new in pairs:
+              assert js.count(old) == 1, (js.count(old), old[:90])
+              js = js.replace(old, new)
+          banned = ['sp-radiomode','sp-mode-row','spModeNomad','spModeSongs','monadRadioMode','نوماد فقط','كل أغاني الضفة','اختر مدارك','s="nomad"']
+          for token in banned:
+              assert token not in js, token
+          required = ['nomadVinyl','vinylBadge','songsBadge','MonadRadio','spRows','songs.json','A-Gpzeo0IbE','0af1ZgdEzbM','eRn7aluRPoE','Xl1sFfeYTFg','emjLXdsj6xA','drawStars','mfMarsDust','mfFleeStars','var l=i','l.length>1?F()']
+          for token in required:
+              assert token in js, token
+          js = '/* Dev only v51: bank choice section removed at root; the full bank playlist rotates automatically in the bank and in the site vinyl, with no mode choice. Vinyl and badges remain one unit; dust, stars and reading surfaces unchanged. */\n' + js
+          pathlib.Path('js/main-v51.js').write_text(js, encoding='utf-8')
+          css = pathlib.Path('css/monad-v32.css').read_text(encoding='utf-8')
+          block = ".sp-radiomode{max-width:640px;margin:18px auto 0;text-align:start}.sp-radiomode p{margin:0 0 10px;font-size:13.5px;color:var(--sp-soft)}.sp-radiomode .sp-mode-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.sp-radiomode button{font-family:'Fustat',sans-serif;font-size:13px;border-radius:999px;padding:11px 18px;min-height:44px;box-sizing:border-box;cursor:pointer;background:0 0;color:var(--sp-ink);border:1px solid rgba(255,90,78,.65)}.sp-radiomode button[aria-pressed=true]{background:var(--seed-accent);border-color:var(--seed-accent);color:#fff}"
+          assert css.count(block) == 1, css.count(block)
+          css = css.replace(block, '')
+          for token in ['sp-radiomode','sp-mode-row']:
+              assert token not in css, token
+          for token in ['.songs-page','.songs-list','.songs-controls']:
+              assert token in css, token
+          css = '/* Dev only monad-v33: bank choice section styles removed at root; full bank playlist rotates automatically. */\n' + css
+          pathlib.Path('css/monad-v33.css').write_text(css, encoding='utf-8')
+          print('js bytes', len(js.encode()))
+          print('css bytes', len(css.encode()))
+          PY
+          node --check js/main-v51.js
+          grep -c 'sp-radiomode' js/main-v51.js css/monad-v33.css || true
+      - name: Commit generated files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add js/main-v51.js css/monad-v33.css .github/workflows/dev-bank-all-v51.yml
+          git commit -m 'Dev bank: remove radio choice, full playlist everywhere (main-v51, monad-v33)'
+          git push
