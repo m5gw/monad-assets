@@ -1,0 +1,112 @@
+name: dev-build-v56
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v56.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build v56 files from v54 and maintenance bases
+        run: |
+          python3 - <<'PY'
+          import time
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+          from pathlib import Path
+          css36 = Path('css/monad-v36.css').read_text(encoding='utf-8')
+          js54 = Path('js/main-v54.js').read_text(encoding='utf-8')
+          mcss2 = Path('css/maintenance-v2.css').read_text(encoding='utf-8')
+          mjs1 = Path('js/maintenance.js').read_text(encoding='utf-8')
+          assert 'monad-no-image-card-v35' in css36, 'broken-image fix missing in monad-v36'
+          assert 'v55 sidebar' not in css36, 'v55 leaked into monad-v36 base'
+          assert 'monad-resume-done-v54' in js54, 'resume 100% fix missing in main-v54'
+          assert 'monad-no-image-card-v53' in js54, 'broken-image fix missing in main-v54'
+          assert 'v55 quote' not in js54, 'v55 leaked into main-v54 base'
+          assert '.mm-line' in mcss2 and 'monadMaintenance' in mjs1
+          css_add = r'''
+          /* v56: revert v55 by basing on monad-v36 (not monad-v37). Random one-line quote. */
+          #HTML1 .widget-title,#HTML1 h2,#HTML1 h3{font-family:var(--cfg-font-heading)!important}
+          #monad-quote{font-family:var(--cfg-font-poem)!important;font-size:14px;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;display:block!important;max-width:100%!important;line-height:1.9!important}
+          #monad-quote .mq-b{font-family:var(--cfg-font-poem)!important;color:var(--accent)!important}
+          '''
+          js_add = r'''
+          /* v56: random quote from site articles on every load; label Fustat in CSS, text handwritten between brackets, click goes to source; always one line, font shrinks to fit, no wrap and no cut. */
+          (function(){
+          'use strict';
+          var old=document.getElementById('monad-quote');
+          if(!old||!old.parentNode)return;
+          function clean(t){return String(t||'').replace(/[\u00ab\u00bb]/g,'').replace(/\s+/g,' ').trim();}
+          var curated=[{text:clean(old.textContent),title:old.getAttribute('data-title')||'',href:old.href||''}];
+          Array.prototype.forEach.call(document.querySelectorAll('.monad-q'),function(s){curated.push({text:clean(s.textContent),title:s.getAttribute('data-title')||'',href:''});});
+          var q=old.cloneNode(true);
+          q.removeAttribute('style');
+          old.parentNode.replaceChild(q,old);
+          function fit(){if(!q.clientWidth)return;var size=14;q.style.fontSize=size+'px';var guard=0;while(size>8.5&&q.scrollWidth>q.clientWidth&&guard++<40){size-=0.5;q.style.fontSize=size+'px';}}
+          function setQuote(text,title,href){text=clean(text);if(!text)return;q.textContent='';var b1=document.createElement('span');b1.className='mq-b';b1.textContent='\u00bb ';var b2=document.createElement('span');b2.className='mq-b';b2.textContent='\u00ab';q.appendChild(b1);q.appendChild(document.createTextNode(text+' '));q.appendChild(b2);if(title)q.setAttribute('data-title',title);if(href)q.href=href;q.title='اضغط لتصل إلى النص الذي جاء منه هذا السطر';fit();if(window.requestAnimationFrame)requestAnimationFrame(fit);}
+          setQuote(curated[0].text,curated[0].title,curated[0].href);
+          window.addEventListener('resize',fit);
+          window.addEventListener('orientationchange',function(){setTimeout(fit,60);});
+          if(window.ResizeObserver&&q.parentElement)new ResizeObserver(fit).observe(q.parentElement);
+          if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+          function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+          function sentences(html){var doc=new DOMParser().parseFromString(html||'','text/html');Array.prototype.forEach.call(doc.querySelectorAll('script,style,img,figure,figcaption,table,iframe'),function(n){n.remove();});var blocks=Array.prototype.map.call(doc.querySelectorAll('p'),function(p){return p.textContent;});if(blocks.join(' ').trim().length<80)blocks=[doc.body?doc.body.textContent:''];var out=[],seen={};blocks.forEach(function(block){var parts=String(block||'').replace(/\u00a0/g,' ').match(/[^.!؟?…\n]+[.!؟?…]?/g)||[];parts.forEach(function(part){var s=part.replace(/https?:\/\/\S+/g,'').replace(/[*#_~`>|]/g,'').replace(/\s+/g,' ').trim();s=s.replace(/^[،,؛:\-\s]+/,'').replace(/\.$/,'').trim();var arabic=(s.match(/[\u0600-\u06FF]/g)||[]).length;var letters=(s.match(/[A-Za-z\u0600-\u06FF]/g)||[]).length;var digits=(s.match(/\d/g)||[]).length;if(s.length>=26&&s.length<=56&&arabic>=20&&letters&&arabic/letters>=0.75&&digits<=2&&s.split(' ').length>=5&&!/مقدمة|اضغط|انقر|المصدر|حقوق/.test(s)&&!seen[s]){seen[s]=1;out.push(s);}});});return out;}
+          function fallback(){var item=curated[Math.floor(Math.random()*curated.length)];setQuote(item.text,item.title,item.href||('/search?q='+encodeURIComponent(item.title)));if(!item.href&&item.title&&window.__monadFeed){window.__monadFeed('/feeds/posts/default?alt=json&max-results=10&q='+encodeURIComponent('title:'+item.title),36e5).then(function(feed){var entries=(feed&&feed.feed&&feed.feed.entry)||[];for(var i=0;i<entries.length;i++){if(entries[i].title&&entries[i].title.$t===item.title){var links=entries[i].link||[];for(var k=0;k<links.length;k++){if(links[k].rel==='alternate'){q.href=links[k].href;return;}}}}}).catch(function(){});}}
+          var ctrl=window.AbortController?new AbortController():null;
+          if(ctrl)setTimeout(function(){ctrl.abort();},6000);
+          fetch('/feeds/posts/default?alt=json&max-results=150',{credentials:'same-origin',signal:ctrl?ctrl.signal:undefined}).then(function(r){if(!r.ok)throw new Error('feed');return r.json();}).then(function(data){var entries=shuffle(((data&&data.feed&&data.feed.entry)||[]).slice());for(var i=0;i<entries.length;i++){var entry=entries[i];var title=entry.title?entry.title.$t:'';var href='';var links=entry.link||[];for(var k=0;k<links.length;k++){if(links[k].rel==='alternate'&&links[k].type==='text/html')href=links[k].href;}var cand=sentences(entry.content?entry.content.$t:(entry.summary?entry.summary.$t:''));if(cand.length&&href){setQuote(cand[Math.floor(Math.random()*cand.length)],title,href);return;}}throw new Error('no sentence');}).catch(fallback);
+          })();
+          '''
+          mcss_add = r'''
+          /* maintenance-v3: quote always one line (JS shrinks font to fit, brackets stay with text); trial countdown. */
+          .mm-line{width:100%;max-width:100%!important;min-height:2.2em!important;flex-wrap:nowrap!important;white-space:nowrap!important;box-sizing:border-box}
+          .mm-quote{font-family:var(--cfg-font-poem,'Year of Handcrafts',cursive);white-space:nowrap!important}
+          .mm-q{flex:0 0 auto}
+          .mm-count{margin:16px auto 4px;text-align:center}
+          .mm-count-label{font-family:var(--cfg-font-poem,'Year of Handcrafts',cursive);font-size:18px;line-height:1.6;color:var(--m-ink);opacity:.88;margin-bottom:9px}
+          .mm-count-row{display:flex;justify-content:center;gap:8px;direction:ltr}
+          .mm-count-unit{min-width:58px;padding:8px 6px 6px;border:1px solid var(--m-gpanel-line);border-radius:14px;background:var(--m-crystal-bg);box-shadow:0 6px 18px var(--m-gpanel-shadow);box-sizing:border-box}
+          .mm-count-num{font-family:'Fustat',sans-serif;font-size:26px;font-weight:700;line-height:1.15;color:var(--m-title);font-variant-numeric:tabular-nums}
+          .mm-count-name{font-family:var(--cfg-font-poem,'Year of Handcrafts',cursive);font-size:16px;line-height:1.45;color:var(--m-ink)}
+          @media (max-width:420px){.mm-count-row{gap:6px}.mm-count-unit{min-width:52px;padding:7px 4px 5px}.mm-count-num{font-size:22px}.mm-count-name{font-size:15px}}
+          '''
+          mjs_add = r'''
+          /* maintenance-v2: one-line auto-fit quote + 24h trial countdown ending __END_ISO__. Real launch time is set later by Majd's decision. */
+          (function(){
+          'use strict';
+          var END=__END_MS__;
+          var done=false;
+          function fit(line){if(!line||!line.clientWidth)return;var base=parseFloat(line.getAttribute('data-mm-base')||'0');if(!base){base=parseFloat(getComputedStyle(line).fontSize)||12.375;line.setAttribute('data-mm-base',base);}var size=base;line.style.fontSize=size+'px';var guard=0;while(size>8&&line.scrollWidth>line.clientWidth&&guard++<48){size-=0.25;line.style.fontSize=size+'px';}}
+          function pad(n){return (n<10?'0':'')+n;}
+          function init(){if(done)return true;var root=document.getElementById('monadMaintenance');if(!root)return false;var line=root.querySelector('.mm-line');var quote=root.querySelector('.mm-quote');if(!line||!quote)return false;done=true;var box=document.createElement('div');box.className='mm-count';box.setAttribute('role','timer');box.setAttribute('data-countdown-end',new Date(END).toISOString());box.innerHTML='<div class="mm-count-label">عدّ تجريبي — العودة خلال</div><div class="mm-count-row" dir="ltr">'+['يوم','ساعة','دقيقة','ثانية'].map(function(n){return '<div class="mm-count-unit"><div class="mm-count-num">00</div><div class="mm-count-name">'+n+'</div></div>';}).join('')+'</div>';line.parentNode.insertBefore(box,line.nextSibling);var nums=box.querySelectorAll('.mm-count-num');var label=box.querySelector('.mm-count-label');function tick(){var diff=Math.max(0,END-Date.now());var s=Math.floor(diff/1000);var vals=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];for(var i=0;i<4;i++)nums[i].textContent=pad(vals[i]);if(diff<=0)label.textContent='انتهى العدّ التجريبي';}tick();setInterval(tick,500);fit(line);if(window.requestAnimationFrame)requestAnimationFrame(function(){fit(line);});if(window.MutationObserver)new MutationObserver(function(){fit(line);if(window.requestAnimationFrame)requestAnimationFrame(function(){fit(line);});}).observe(quote,{childList:true,characterData:true,subtree:true});window.addEventListener('resize',function(){fit(line);});window.addEventListener('orientationchange',function(){setTimeout(function(){fit(line);},60);});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit(line);});return true;}
+          if(!init()){var tries=0;var iv=setInterval(function(){if(init()||++tries>40)clearInterval(iv);},150);document.addEventListener('DOMContentLoaded',init);}
+          })();
+          '''
+          end = int(time.time()) + 86400
+          end_iso = datetime.fromtimestamp(end, timezone.utc).isoformat().replace('+00:00', 'Z')
+          end_damascus = datetime.fromtimestamp(end, ZoneInfo('Asia/Damascus')).isoformat()
+          mjs_add = mjs_add.replace('__END_MS__', str(end * 1000)).replace('__END_ISO__', end_iso)
+          assert '__END' not in mjs_add
+          Path('css/monad-v38.css').write_text(css36.rstrip() + '\n' + css_add, encoding='utf-8')
+          Path('js/main-v56.js').write_text(js54.rstrip() + '\n' + js_add, encoding='utf-8')
+          Path('css/maintenance-v3.css').write_text(mcss2.rstrip() + '\n' + mcss_add, encoding='utf-8')
+          Path('js/maintenance-v2.js').write_text(mjs1.rstrip() + '\n' + mjs_add, encoding='utf-8')
+          print('COUNTDOWN_END_UTC', end_iso)
+          print('COUNTDOWN_END_DAMASCUS', end_damascus)
+          print('monad-v38', len(css36), 'main-v56', len(js54), 'maintenance-v3', len(mcss2), 'maintenance-v2js', len(mjs1))
+          PY
+          node --check js/main-v56.js
+          node --check js/maintenance-v2.js
+          grep -q 'monad-resume-done-v54' js/main-v56.js
+          grep -q 'monad-no-image-card-v53' js/main-v56.js
+          grep -q 'monad-no-image-card-v35' css/monad-v38.css
+          ! grep -q 'v55 sidebar' css/monad-v38.css
+          ! grep -q 'v55 quote' js/main-v56.js
+          git config user.name 'm5gw'
+          git config user.email 'actions@github.com'
+          git add css/monad-v38.css js/main-v56.js css/maintenance-v3.css js/maintenance-v2.js
+          git commit -m 'v56: revert v55, random one-line quote, maintenance one-line and 24h trial countdown'
+          git push
