@@ -1,0 +1,77 @@
+name: build-main-v74
+on: push
+permissions:
+  contents: write
+jobs:
+  build:
+    if: contains(github.event.head_commit.message, 'Create build-main-v74')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build v74
+        run: |
+          python3 - << 'PY'
+          import json,re,urllib.request
+          songs=json.load(open('songs.json',encoding='utf-8'))
+          lst=songs if isinstance(songs,list) else songs.get('songs',[])
+          tags={
+          'Nomad':(['هوية','ترحال','انتماء','صحراء'],['حنين','تأمل','دفء','حرية'],'أغنية الهوية والترحال؛ بدوين برغر بمزج بدوي إلكتروني.'),
+          'Ya Man Hawa':(['عشق','هوى','شوق'],['حنين','ليل','وجد'],'من عنوانها: هوى وشوق، مزاج ليلي وجداني؛ الكلمات غير مؤكدة هنا.'),
+          'Virgin':(['نقاء','بداية','عود'],['هدوء','تأمل','صفاء'],'عود علي عيسى كما يوحي الفنان والعنوان؛ بلا كلمات مؤكدة.'),
+          'كل يوم بقول':(['صمود','أمل','يوميات','سوريا'],['دفء','إصرار','طمأنينة'],'كلنا سوا؛ صمود يومي وأمل متجدد من العنوان وروح الفرقة.'),
+          'بتشبه الملاك':(['حب','إعجاب','ملاك'],['رومانسية','حلم','رقة'],'إعجاب رومانسي بصورة الملاك من العنوان؛ الكلمات غير مؤكدة هنا.')}
+          by={}
+          for s in lst:
+              t=s.get('title')
+              assert t in tags,t
+              s['themes'],s['moods'],s['note']=tags[t]
+              y=s.get('youtube') or s.get('src') or ''
+              m=re.search(r'(?:v=|youtu\.be/|embed/)([A-Za-z0-9_-]{6,})',y)
+              s['id']=m.group(1) if m else y
+              by[t]=s
+          json.dump(songs,open('songs.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+          arts=[
+          ('/2026/12/6.html','ماذا تفعل 6 سنوات؟','تحول وزمن','تأمل وصمود','كل يوم بقول','ست سنوات من التحول تُسمَع كصمودٍ يتجدد كل يوم.'),
+          ('/2026/11/blog-post.html','مونولوج داخلي وقعدة على شط الفرات بالمريخ','فرات ومريخ ووحدة','تأمل وحنين','Nomad','قعدة على شط الفرات بالمريخ: ترحال الهوية نفسه، وهي الأغنية الصريحة بآخر النص.'),
+          ('/2026/08/blog-post.html','تعلمت السريانية لأنها لغة سوريا القديمة','جذور ولغة وسوريا','صفاء وحنين','Virgin','لغة قديمة تُستعاد بهدوء العود وصفائه.'),
+          ('/2025/04/blog-post.html','الرسالة الأخيرة من عزيزي ديفو','رسالة ووداع وتعاطف','شوق وحنين','Ya Man Hawa','رسالة أخيرة لا يناسبها إلا وجد الهوى والشوق.'),
+          ('/2024/12/blog-post_23.html','كُسّمْ الآخر','رفض وآخر وغضب','تمرد وحرية','Nomad','رفض الآخر واختيار المدار الخاص: هوية لا تساوم.'),
+          ('/2024/11/blog-post_73.html','ثُريّا الأفكار','أفكار وتوثيق','تأمل وصفاء','Virgin','أفكار تتجمع كثريا على عود هادئ.'),
+          ('/2024/11/tafasil.html','تفاصيل','تفاصيل وقبول ومدينة','رقة وحلم','بتشبه الملاك','حب التفاصيل الصغيرة بصورة ملائكية رقيقة.'),
+          ('/2024/11/blog-post_78.html','هَارِب مِنْ القَدَر','قدر وهروب','ترحال وحرية','Nomad','الهرب من القدر رحلة بدوي لا يستقر.'),
+          ('/2024/11/blog-post_1.html','جثة معَ ورودٍ','موت ورثاء','حزن وصفاء','Virgin','رثاء صامت لا يحتاج كلمات، يكفيه العود.'),
+          ('/2024/11/blog-post.html','موسيقى الثُّوّار','ثورة وانهيار','صمود وإصرار','كل يوم بقول','موسيقى الثوار صمود جماعي يقول كل يوم من جديد.'),
+          ('/2024/10/blog-post.html','إسْرِقْ مِنَ اللهِ قَدَرَك','قدر وتمرد','حرية وإصرار','Nomad','سرقة القدر فعل هوية وترحال ضد المكتوب.')]
+          feed=json.load(urllib.request.urlopen('https://xmonadx.blogspot.com/feeds/posts/default?alt=json&max-results=50'))
+          bodies={}
+          for e in feed['feed'].get('entry',[]):
+              for l in e.get('link',[]):
+                  if l.get('rel')=='alternate':bodies[re.sub(r'^https?://[^/]+','',l['href'])]=e.get('content',{}).get('$t','')
+          out={'version':1,'generated':'2026-12-18','note':'مقال بلا ربط صريح يأخذ الأقرب مزاجاً من وسوم songs.json','articles':[]}
+          amap={}
+          for p,title,theme,mood,song,reason in arts:
+              s=by[song];amap[p]=s['id']
+              body=bodies.get(p,'')
+              explicit=('ضف' in body and (song in body or s.get('artist','') in body))
+              out['articles'].append({'path':p,'url':'https://xmonadx.blogspot.com'+p,'title':title,'theme':theme,'mood':mood,'song':{'title':song,'artist':s.get('artist'),'id':s['id']},'reason':reason,'explicit':explicit})
+          json.dump(out,open('article-songs.json','w',encoding='utf-8'),ensure_ascii=False,indent=2)
+          js=open('js/main-v72.js',encoding='utf-8').read()
+          old=r'/^\/\d{4}\/\d{2}\/[^\/]+\.html$/'
+          new=r'/^(\/\d{4}\/\d{2}\/[^\/]+\.html|\/p\/blog-page_12\.html)$/'
+          print('reading gates',js.count(old))
+          assert js.count(old)>=1
+          js=js.replace(old,new)
+          pre='/* article-songs v74 */(function(){var M='+json.dumps(amap,ensure_ascii=False)+';var p=location.pathname;function set(id){try{localStorage.setItem("monadRadioResume",JSON.stringify({id:id,t:0}));}catch(e){}}if(M[p]){set(M[p]);return;}if(!/^\\/\\d{4}\\/\\d{2}\\/[^\\/]+\\.html$/.test(p))return;try{if(sessionStorage.getItem("monadArticleSong:"+p))return;}catch(e){}function go(){var el=document.querySelector(".post-body");var txt=((document.title||"")+" "+(el?el.textContent:"")).slice(0,8000);fetch("https://cdn.jsdelivr.net/gh/m5gw/monad-assets@main/songs.json",{cache:"no-cache"}).then(function(r){return r.json();}).then(function(d){var L=Array.isArray(d)?d:(d.songs||[]);var best=null,bs=-1;L.forEach(function(s){var sc=0;(s.themes||[]).concat(s.moods||[]).forEach(function(w){if(txt.indexOf(w)>-1)sc++;});if(sc>bs){bs=sc;best=s;}});if(best&&best.id){set(best.id);try{sessionStorage.setItem("monadArticleSong:"+p,best.id);}catch(e){}location.reload();}}).catch(function(){});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();\n'
+          lawha='''\n/* lawha intro v74 */(function(){if(location.pathname!=="/p/blog-page_16.html")return;function go(){var host=document.querySelector(".lawha");if(!host||host.querySelector(".lawha-intro"))return;var d=document.createElement("div");d.className="lawha-intro";d.setAttribute("dir","rtl");d.innerHTML='<p class="lawha-intro-poem">هنا حائطٌ صغيرٌ على مدارٍ واسع، نعلّق عليه ما تعجز عنه الأصوات.</p><p class="lawha-intro-plain">هذه لوحة فضاء موناد: اكتب اسمك وسطراً منك، وسيبقى حجرك هنا شاهداً على عبورك.</p>';var head=host.querySelector(".lawha-head");if(head)host.insertBefore(d,head);else host.insertBefore(d,host.firstChild);}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();\n'''
+          punct='''\n/* guillemets rtl v74 */(function(){function fix(){document.querySelectorAll("p,span,div,blockquote,li,h1,h2,h3,a").forEach(function(el){if(el.children.length>3)return;var t=el.textContent||"";if((t.indexOf("«")>-1||t.indexOf("»")>-1)&&/[\u0600-\u06FF]/.test(t)){el.setAttribute("dir","rtl");el.style.direction="rtl";el.style.unicodeBidi="isolate";}});document.querySelectorAll("*").forEach(function(el){if((el.textContent||"").trim()==="من النصوص"){var b=el;for(var i=0;i<4&&b.parentElement;i++){b=b.parentElement;b.setAttribute("dir","rtl");b.style.direction="rtl";}}});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fix);else fix();setTimeout(fix,800);setTimeout(fix,2500);})();\n'''
+          open('js/main-v74.js','w',encoding='utf-8').write(pre+js+lawha+punct)
+          css=open('css/monad-v53.css',encoding='utf-8').read()
+          css+='''\n/* lawha intro v55 */.lawha-intro{max-width:720px;margin:0 auto 22px;padding:6px 18px 2px;direction:rtl;text-align:right}.lawha-intro-poem{font-family:var(--cfg-font-title,'Fustat',serif);font-size:clamp(22px,5.4vw,34px);line-height:1.7;margin:0 0 8px}.lawha-intro-plain{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:clamp(15px,4vw,18px);line-height:1.9;margin:0;padding-inline-start:28px;opacity:.92}\n/* guillemets rtl v55 */.post-body{direction:rtl}[dir="rtl"]{unicode-bidi:isolate}\n'''
+          open('css/monad-v55.css','w',encoding='utf-8').write(css)
+          print('built v74',len(out['articles']))
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add songs.json article-songs.json js/main-v74.js css/monad-v55.css
+          git commit -m 'Build main-v74 article songs reading lawha guillemets'
+          git push
