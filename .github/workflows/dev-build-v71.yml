@@ -1,0 +1,35 @@
+name: dev-build-v71
+on:
+  push:
+    paths: ['.github/workflows/dev-build-v71.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build main-v71 and monad-v52 widget titles scale
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          css = pathlib.Path('css/monad-v51.css').read_text(encoding='utf-8')
+          css = css.replace('scale system v51', 'scale system v52')
+          css += '''
+          @media (min-width:768px){
+            aside .entry-title,aside .entry-title a,aside h2 a,.sidebar .entry-title,.sidebar .entry-title a,.sidebar h2 a,aside .widget h2,aside .widget h2 a{font-size:clamp(19px,1vw + 11px,25px)!important;line-height:1.55!important}
+          }
+          '''
+          pathlib.Path('css/monad-v52.css').write_text(css, encoding='utf-8')
+          js = pathlib.Path('js/main-v70.js').read_text(encoding='utf-8')
+          js = js.replace('m-scale-51', 'm-scale-52').replace('scale v51', 'scale v52')
+          pathlib.Path('js/main-v71.js').write_text(js, encoding='utf-8')
+          print('built css/monad-v52.css and js/main-v71.js')
+          PY
+      - name: Commit built files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add css/monad-v52.css js/main-v71.js
+          git commit -m "dev: main-v71/monad-v52 widget titles scale" || echo "nothing to commit"
+          git push
