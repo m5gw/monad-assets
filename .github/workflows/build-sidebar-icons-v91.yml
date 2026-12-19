@@ -1,0 +1,44 @@
+name: build-sidebar-icons-v91
+on:
+  push:
+    paths: ['.github/workflows/build-sidebar-icons-v91.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build v91
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          js = pathlib.Path('js/main-v90.js').read_text(encoding='utf-8')
+          reps = [
+           ('"/p/blog-page_12.html":', '"/p/blog-page.html":'),
+           ('"/p/blog-page_615.html":', '"/p/blog-page_18.html":'),
+           ('"/p/blog-page_249.html":', '"/p/blog-page_895.html":'),
+           ('"/p/blog-page_363.html":', '"/p/blog-page_651.html":'),
+           ('"/p/blog-page_125.html":', '"/p/blog-page_900.html":'),
+           ("a[href$='/p/blog-page_14.html']", "a[href$='/p/blog-page_161.html']"),
+          ]
+          for old,new in reps:
+              assert js.count(old)==1, (old, js.count(old))
+              js = js.replace(old,new)
+          lawha = '"/p/blog-page_730.html":\'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 19 5-5 3 3 3-3 3 3"/></svg>\','
+          anchor = '"/savedreading":'
+          assert js.count(anchor)==1 and 'blog-page_730' not in js
+          js = js.replace(anchor, lawha+anchor)
+          pathlib.Path('js/main-v91.js').write_text(js, encoding='utf-8')
+          css = pathlib.Path('css/monad-v66.css').read_text(encoding='utf-8')
+          css += '\n/* sidebar mobile root fix v67: drawer width + icon rows */\n@media (max-width:991px){#navbar{box-sizing:border-box!important;width:min(320px,86vw)!important;min-width:0!important;max-width:86vw!important;padding-inline:20px!important}#navbar .monad-navbar-nav{width:100%!important}#navbar .monad-navbar-nav li{width:100%!important}#navbar .monad-navbar-nav a{display:flex!important;align-items:center!important;gap:.45em!important;width:100%!important;box-sizing:border-box!important;white-space:normal!important}#navbar .monad-menu-ic,#navbar .qabw-menu-ic{flex:0 0 22px!important;margin-inline-end:0!important}}\n'
+          pathlib.Path('css/monad-v67.css').write_text(css, encoding='utf-8')
+          print('built main-v91 + monad-v67')
+          PY
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/main-v91.js css/monad-v67.css
+          git commit -m "build sidebar icons v91 + monad v67"
+          git push
