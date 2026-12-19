@@ -1,0 +1,33 @@
+name: build-sidebar-icons-v92
+on:
+  push:
+    paths: ['.github/workflows/build-sidebar-icons-v92.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build v92
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          js = pathlib.Path('js/main-v91.js').read_text(encoding='utf-8')
+          old = 't.querySelector(".qabw-menu-ic")'
+          new = 't.querySelector(".qabw-menu-ic,.monad-menu-ic,svg")'
+          assert js.count(old)==1, js.count(old)
+          js = js.replace(old,new)
+          pathlib.Path('js/main-v92.js').write_text(js, encoding='utf-8')
+          css = pathlib.Path('css/monad-v67.css').read_text(encoding='utf-8')
+          css += '\n/* sidebar icon rows v68: keep icon beside label */\n@media (max-width:991px){#navbar .monad-navbar-nav a{justify-content:flex-start!important;text-align:right!important}}\n'
+          pathlib.Path('css/monad-v68.css').write_text(css, encoding='utf-8')
+          print('built main-v92 + monad-v68')
+          PY
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/main-v92.js css/monad-v68.css
+          git commit -m "build sidebar icons v92 + monad v68"
+          git push
