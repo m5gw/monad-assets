@@ -1,0 +1,130 @@
+  #atlasStage{--night:#02030A;--coral:#FF8A70;--ink:#F4EFE9;--muted:#DCCFC0;--faint:#B9AB9B}
+  #atlasStage,#atlasStage *{box-sizing:border-box}
+  #atlasStage{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--night);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+  #atlasGL{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #atlasLabels{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+  .atlas-label{position:absolute;top:0;left:0;display:none;white-space:nowrap;
+    font:600 12px "IBM Plex Sans Arabic",sans-serif;color:#F4EFE9!important;
+    text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.8);will-change:transform}
+  .atlas-label.gal{font-size:15px;font-weight:700;color:#FFE9BE}
+  .atlas-label.art{font-size:11.5px}
+  .atlas-label.planet{font-size:9px;color:#FFE9BE}
+  .atlas-label.mark{font-size:11px;color:#FFD98A}
+  .atlas-label.arm{font-size:10.5px;color:rgba(220,207,192,.75)}
+  .atlas-label.flyby{font-size:12px;color:#FFE9BE}
+  .atlas-label.syria{font-size:13px;font-weight:700;color:#FFB59F}
+  #atlasWhisper{position:absolute;top:118px;inset-inline:18px;z-index:6;margin:0;text-align:center;
+    font-size:13.5px;line-height:1.8;color:rgba(244,239,233,.88);pointer-events:none;
+    text-shadow:0 1px 10px rgba(0,0,0,.95)}
+  #atlasHud{position:absolute;top:172px;left:50%;transform:translateX(-50%);z-index:7;display:none;
+    text-align:center;padding:7px 20px 8px;border-radius:16px;background:rgba(7,9,17,.8);
+    border:1px solid rgba(255,201,138,.38);pointer-events:none;white-space:nowrap}
+  #atlasHud.on{display:block}
+  #atlasHud .hud-dist{font:700 13px "IBM Plex Sans Arabic",sans-serif;color:#FFE9BE}
+  #atlasHud .hud-phase{font:600 11.5px "IBM Plex Sans Arabic",sans-serif;color:rgba(244,239,233,.85)}
+  .atlas-back{color:#F4EFE9!important;position:absolute;top:118px;inset-inline-start:14px;z-index:8;display:none;
+    background:rgba(10,12,22,.82);color:var(--ink);border:1px solid rgba(244,239,233,.25);
+    border-radius:999px;padding:8px 16px;font:600 13px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+  .atlas-back.on{display:block}
+  #atlasView{color:#F4EFE9!important;position:absolute;bottom:118px;inset-inline-end:14px;z-index:8;
+    background:rgba(10,12,22,.82);color:var(--ink);border:1px solid rgba(244,239,233,.25);
+    border-radius:999px;padding:8px 14px;font:600 12.5px "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+  #atlasCompass{position:absolute;bottom:190px;inset-inline-end:14px;z-index:8;width:44px;height:44px;
+    border-radius:50%;background:rgba(10,12,22,.82);border:1px solid rgba(244,239,233,.25);
+    font-size:19px;cursor:pointer}
+  .atlas-card{color:#F4EFE9!important;position:absolute;z-index:10;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(160deg,rgba(22,26,42,.92),rgba(9,11,19,.92));
+    border:1px solid rgba(244,239,233,.16);border-radius:18px;padding:16px 18px 18px;
+    backdrop-filter:blur(16px);box-shadow:0 24px 60px -18px rgba(0,0,0,.9);
+    transform:translateY(16px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s;
+    max-height:56%;overflow:auto}
+  .atlas-card.open{transform:none;opacity:1;pointer-events:auto}
+  .atlas-card h2{font-family:"Fustat",sans-serif;font-size:20px;line-height:1.5;margin:6px 0 4px}
+  .atlas-crumbs{display:flex;gap:7px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0}
+  .atlas-meta{color:var(--muted);font-size:13.5px;margin:0}
+  .atlas-excerpt{font-size:14.5px;line-height:1.9;color:var(--ink)}
+  .atlas-rows{margin:12px 0 0;display:grid;gap:8px}
+  .atlas-row{display:flex;gap:10px;font-size:14px;line-height:1.6}
+  .atlas-row span:first-child{color:var(--faint);flex:none;min-width:104px}
+  .atlas-song{color:var(--coral);font-weight:600}
+  .atlas-actions{margin-top:15px}
+  .atlas-read{display:inline-block;background:var(--coral);color:#1a0d08;font-weight:700;
+    padding:10px 18px;border-radius:999px;text-decoration:none;font-size:14px}
+  .atlas-planet-card{color:#F4EFE9!important;position:absolute;z-index:10;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(160deg,rgba(22,26,42,.9),rgba(9,11,19,.9));
+    border:1px solid rgba(244,239,233,.16);border-radius:18px;padding:13px 17px 14px;
+    backdrop-filter:blur(16px);max-height:30vh;overflow:auto}
+  .atlas-planet-card h3{margin:0 0 8px;font-family:"Fustat",sans-serif;font-size:19px}
+  .atlas-planet-card dl{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;margin:0}
+  .atlas-planet-card dl div{display:flex;gap:8px;font-size:13px}
+  .atlas-planet-card dt{color:var(--faint)} .atlas-planet-card dd{margin:0}
+  .atlas-planet-card p{font-size:13.5px;line-height:1.8;margin:9px 0 0}
+  .atlas-planet-src{color:var(--faint);font-size:11px!important}
+  .atlas-dailyq{position:absolute;z-index:9;inset-inline:16px;bottom:110px;text-align:center;
+    background:rgba(10,12,22,.86);border:1px solid rgba(255,201,138,.35);border-radius:18px;
+    padding:14px 18px;color:var(--ink);cursor:pointer;font-family:inherit}
+  .atlas-dailyq span{display:block}
+  .atlas-dailyq-kicker{font-size:11.5px;color:#FFD98A}
+  .atlas-dailyq-text{font-family:"Fustat",sans-serif;font-size:19px;line-height:1.7;margin:5px 0}
+  .atlas-dailyq-src{font-size:12.5px;color:var(--muted)}
+
+  /* ===== فضاء الأطلس خلفية الصفحة الكاملة (مستعاد من نسخة ما قبل 2026-12-23) ===== */
+  html:has(body.atlas-fullbg),body.atlas-fullbg{background:#02030A!important}
+  body.atlas-fullbg #page{max-width:none!important;width:100%!important;margin:0!important;
+    min-height:100dvh;display:flex!important;flex-direction:column;position:relative;background:transparent!important}
+  body.atlas-fullbg main.main-content-area{flex:1 0 auto;position:relative;z-index:1;
+    background:transparent!important;margin:0!important;padding:0!important}
+  body.atlas-fullbg main .main-content,body.atlas-fullbg main .monad-container,
+  body.atlas-fullbg main .monad-row,body.atlas-fullbg main .section,
+  body.atlas-fullbg main .blog-posts,body.atlas-fullbg main article.post,
+  body.atlas-fullbg main .post-body{background:transparent!important;border:0!important;
+    box-shadow:none!important;margin:0!important;padding:0!important;max-width:none!important;width:100%!important}
+  body.atlas-fullbg main [class*="monad-col-"]{flex:0 0 100%!important;max-width:100%!important;
+    width:100%!important;margin:0!important;padding:0!important}
+  body.atlas-fullbg .header-wrapper{position:sticky;top:0;z-index:1020;background:transparent!important;
+    opacity:1!important;visibility:visible!important}
+  body.atlas-fullbg .header-wrapper::before{background:transparent!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  body.atlas-fullbg #monadHeaderTools{margin-inline-start:auto!important;align-self:center!important}
+  body.atlas-fullbg .header-wrapper .monad-container{align-items:center!important}
+  body.atlas-fullbg .insta-cta{display:none!important}
+  body.atlas-fullbg #monadHeaderTools .mobile-menu{color:#FF8A70!important}
+  /* وضع ليلي واحد خاص بالأطلس: لا مبدّل ولا بحث ولا شارة رواد في هذه الصفحة */
+  /* لا نجوم موقع عامة ولا غبار مريخي بالأطلس: طبقات الموقع معطلة هنا جذراً */
+  body.atlas-fullbg::before,body.atlas-fullbg::after,
+  html:has(body.atlas-fullbg) body::before,html:has(body.atlas-fullbg) body::after,
+  body.atlas-fullbg #starCanvas,body.atlas-fullbg #mfMarsDust,
+  body.atlas-fullbg #mfFleeStars,body.atlas-fullbg #mfMeteors,
+  body.atlas-fullbg .monad-fall-stars,body.atlas-fullbg #heroStarCanvas{
+    display:none!important;opacity:0!important;visibility:hidden!important}
+  body.atlas-fullbg #monadMode,body.atlas-fullbg #monadSearch,
+  body.atlas-fullbg #monadPresence,body.atlas-fullbg .monad-presence{display:none!important}
+  body.atlas-fullbg .site-footer{position:relative;z-index:2;background:transparent!important;
+    border:0!important;box-shadow:none!important;pointer-events:none;opacity:.62}
+  body.atlas-fullbg .site-footer a,body.atlas-fullbg .site-footer button{pointer-events:auto}
+  body.atlas-fullbg .site-footer .footer-widgets,body.atlas-fullbg .site-footer .monad-container,
+  body.atlas-fullbg .site-footer .monad-row,body.atlas-fullbg .site-footer .footer-widget,
+  body.atlas-fullbg .site-footer .widget{background:transparent!important;border:0!important;box-shadow:none!important}
+  body.atlas-fullbg .site-footer,body.atlas-fullbg .site-footer p,
+  body.atlas-fullbg .site-footer .Text p{color:#E9DFD2!important;text-shadow:0 1px 12px rgba(0,0,0,.95);
+    font-size:12.5px!important;line-height:1.5!important;margin:0!important}
+  body.atlas-fullbg .site-footer .widget-title h3,body.atlas-fullbg .site-footer h3{
+    color:#FF8A70!important;text-shadow:0 1px 12px rgba(0,0,0,.95);
+    font-size:15px!important;line-height:1.4!important;margin:0!important}
+  body.atlas-fullbg .site-footer a{color:#F4EFE9!important;text-shadow:0 1px 12px rgba(0,0,0,.95)}
+  body.atlas-fullbg .site-footer .footer-widgets{padding:6px 0 calc(8px + env(safe-area-inset-bottom,0px))!important}
+  body.atlas-fullbg .site-footer .footer-widget{margin-bottom:0!important}
+  body.atlas-fullbg .site-footer .widget{margin-bottom:0!important}
+  /* بطاقة مقال زجاجية فوق الفينيل لا تغطيه، مقتطف سطرين */
+  #atlasStage .atlas-card{bottom:calc(150px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(160deg,rgba(26,30,50,.58),rgba(8,10,20,.62));
+    backdrop-filter:blur(20px) saturate(1.45);-webkit-backdrop-filter:blur(20px) saturate(1.45);
+    max-height:calc(100dvh - 260px)}
+  #atlasStage .atlas-excerpt{display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden}
+  #atlasStage .atlas-songrow{display:flex;align-items:center;gap:10px;margin-top:10px}
+  #atlasStage .atlas-play{flex:none;width:34px;height:34px;border-radius:50%;padding:0;
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+    border:1px solid rgba(255,138,112,.65);background:rgba(255,138,112,.16);color:#FF8A70}
+  #atlasStage .atlas-planet-card{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+  @media (min-width:760px){#atlasStage .atlas-card{inset-inline:auto;inset-inline-end:22px;width:392px}}
