@@ -1,21 +1,17 @@
-  #atlasStage{--night:#02030A;--coral:#FF8A70;--ink:#F4EFE9;--muted:#DCCFC0;--faint:#B9AB9B}
+  #atlasStage{--night:#05070F;--coral:#FF8A70;--ink:#F4EFE9;--muted:#DCCFC0;--faint:#B9AB9B}
   #atlasStage,#atlasStage *{box-sizing:border-box}
   #atlasStage{position:fixed;inset:0;z-index:0;overflow:hidden;background:var(--night);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
   #atlasGL{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
   #atlasLabels{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
   .atlas-label{position:absolute;top:0;left:0;display:none;white-space:nowrap;
-    font:600 12px "IBM Plex Sans Arabic",sans-serif;color:#F4EFE9!important;
+    font:600 12px "IBM Plex Sans Arabic",sans-serif;color:#F4EFE9;
     text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.8);will-change:transform}
-  .atlas-label.gal{font-size:15px;font-weight:700;color:#FFE9BE}
-  .atlas-label.art{font-size:11.5px}
+  .atlas-label.gal{font-size:13.5px;font-weight:700;color:#FFE9BE}
+  .atlas-label.art{font-size:10.5px}
   .atlas-label.planet{font-size:9px;color:#FFE9BE}
   .atlas-label.mark{font-size:11px;color:#FFD98A}
   .atlas-label.arm{font-size:10.5px;color:rgba(220,207,192,.75)}
-  .atlas-label.flyby{font-size:12px;color:#FFE9BE}
   .atlas-label.syria{font-size:13px;font-weight:700;color:#FFB59F}
-  #atlasWhisper{position:absolute;top:118px;inset-inline:18px;z-index:6;margin:0;text-align:center;
-    font-size:13.5px;line-height:1.8;color:rgba(244,239,233,.88);pointer-events:none;
-    text-shadow:0 1px 10px rgba(0,0,0,.95)}
   #atlasHud{position:absolute;top:172px;left:50%;transform:translateX(-50%);z-index:7;display:none;
     text-align:center;padding:7px 20px 8px;border-radius:16px;background:rgba(7,9,17,.8);
     border:1px solid rgba(255,201,138,.38);pointer-events:none;white-space:nowrap}
@@ -60,13 +56,6 @@
   .atlas-planet-card dt{color:var(--faint)} .atlas-planet-card dd{margin:0}
   .atlas-planet-card p{font-size:13.5px;line-height:1.8;margin:9px 0 0}
   .atlas-planet-src{color:var(--faint);font-size:11px!important}
-  .atlas-dailyq{position:absolute;z-index:9;inset-inline:16px;bottom:110px;text-align:center;
-    background:rgba(10,12,22,.86);border:1px solid rgba(255,201,138,.35);border-radius:18px;
-    padding:14px 18px;color:var(--ink);cursor:pointer;font-family:inherit}
-  .atlas-dailyq span{display:block}
-  .atlas-dailyq-kicker{font-size:11.5px;color:#FFD98A}
-  .atlas-dailyq-text{font-family:"Fustat",sans-serif;font-size:19px;line-height:1.7;margin:5px 0}
-  .atlas-dailyq-src{font-size:12.5px;color:var(--muted)}
 
   /* ===== فضاء الأطلس خلفية الصفحة الكاملة (مستعاد من نسخة ما قبل 2026-12-23) ===== */
   html:has(body.atlas-fullbg),body.atlas-fullbg{background:#02030A!important}
