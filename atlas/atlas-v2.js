@@ -15,15 +15,13 @@ var card=document.getElementById("atlasCard");
 var planetCard=document.getElementById("atlasPlanetCard");
 var compassBtn=document.getElementById("atlasCompass");
 var viewBtn=document.getElementById("atlasView");
-var whisperEl=document.getElementById("atlasWhisper");
-var questionEl=document.getElementById("atlasDailyQ");
 
 var GALAXIES={
-    majd:    { name:"مجرة مجد",      color:"#FF8A70", accent:"#FF5E8A", label:"#FFB59F",
+    majd:    { name:"مجرة مجد",      color:"#FF7A5C", accent:"#FF4D7E", label:"#FF9D85",
                center:[-4.35, 2.45,-0.20], incl:0.36, pa:-0.35 },
-    monad:   { name:"مجرة موناد",    color:"#B49CFF", accent:"#6FA8FF", label:"#D6C6FF",
+    monad:   { name:"مجرة موناد",    color:"#9D7BFF", accent:"#6FA8FF", label:"#C4AFFF",
                center:[ 4.35, 2.35,-0.55], incl:0.44, pa: 0.50 },
-    shardat: { name:"مجرة الشاردات", color:"#5ED6B5", accent:"#4FD8E8", label:"#97ECD2",
+    shardat: { name:"مجرة الشاردات", color:"#2FE0B8", accent:"#2FC8E8", label:"#7CF0D2",
                center:[ 0.00,-3.35, 0.35], incl:0.32, pa: 0.15 }
   };
 var ARTICLES=[
@@ -54,20 +52,6 @@ var ARTICLES=[
   ];
 var EXCERPTS={"ماذا-تفعل-6-سنوات": "ست سنوات فقط، وكلمة \"فقط\" قد تُظهر مآلة حجم السنوات حين تكون أقل من عمر الحزن نفسه... ست سنواتٍ مرّتْ منذ أن قررتُ مغادرة عالم…", "مونولوج-داخلي-وقعدة-على-شط-الفرات-بالمريخ": "دائماً أجلس وأتأمل الأشياء، الأشياء البسيطة وحدها. أجلس وأتأملها ثم تصعقني. قبل نصف ساعة تقريباً كنت أشاهد الأخبار على تلفزيون…", "تعلمت-السريانية-لأنها-لغة-سوريا-القديمة": "صباح الخير.. ب 2022 دخلت دورة اونلاين لاتعلم اللغة السريانية، من مبدأ انها لغة سوريا القديمة، وهي لهجة آرامية طلعت من الرها شرق…", "الرسالة-الأخيرة-من-عزيزي-ديفو": "عزيزي وحبيبي ديڤو لقد قرأت رسالتك الأخيرة عدة مرات، إستمعتها عدةٍ أخرى، شعرت بشعورك وأدرك منظورك للحياة جيداً، لطالما رأيت شيئاً…", "كُسّمْ-الآخر": "لو كانوا آلهة ملائكة بوجوه باردة شيطانين بقرون غير مكتملة بشرا بقيافة السكاكين حيوانات ضمن قطيع مشغول بملء معدة الراعي لو كانوا اي…", "ثُريّا-الأفكار": "*قبل البداية ، آمل أن تقوم بتشغيل الأغنية أثناء قراءة النص ^^* مقدمة : أنا لست كاتباً ، ولا أحاول أن أكون كذلك ولست «مُبدعاً» بما…", "تفاصيل": "شغّل الغنيّة قبل تقرأ ^^ ضوّي غير مبهر، فلجأت للكتابة بالنهاية كلنا محتاجين قبول، حوّلي المدينة ع غابة. بصيبك بالكآبة إذا بعيّن..…", "هَارِب-مِنْ-القَدَر": "غَفَا القَدَرُ لِلَحَظَاتٍ وغَيَّرَ مَصِيرَهُ لِسَنَوَاتٍ. مُسْتَقْبَلُهُ بَاتَ حَاضِرَهُ، وَلَكِنْ مَاضِيهِ لَا يَزَالُ…", "جثة-معَ-ورودٍ": "جالَ الموتُ في الأرجاءِ وأخذِ ما كتبَ لهُ منْ الأسماءِ في زيارةٍ أبديةٍ للسماءِ لجانبِ الربِ لحقيقةِ الخلقِ الحفلةِ الأخيرةِ في…", "موسيقى-الثُّوّار": "قِلاعُ رَبِّنا تَنهار لا نَسمَع إِلّا موسيقى الثُّوّار إنْهِيارٌ بِلا دَمار لا أَلَمَ لِلْجُرُوحِ وَلا آثار ضاعَتِ الجِنانُ…", "إسْرِقْ-مِنَ-اللهِ-قَدَرَك": "لا تَفَاوُضَ في الأَقدار وَلا تَدْعُ السَّماءَ طَلَبًا لِلأَمْطار إسْرِقْ مِنَ اللهِ قَدَرَك لِتُبْقِيَ في الزمانِ أَثَرَك لا…"};
 var SONG_YT={"ماذا-تفعل-6-سنوات": "Xl1sFfeYTFg", "مونولوج-داخلي-وقعدة-على-شط-الفرات-بالمريخ": "A-Gpzeo0IbE", "تعلمت-السريانية-لأنها-لغة-سوريا-القديمة": "eRn7aluRPoE", "الرسالة-الأخيرة-من-عزيزي-ديفو": "0af1ZgdEzbM", "كُسّمْ-الآخر": "A-Gpzeo0IbE", "ثُريّا-الأفكار": "eRn7aluRPoE", "تفاصيل": "0af1ZgdEzbM", "هَارِب-مِنْ-القَدَر": "A-Gpzeo0IbE", "جثة-معَ-ورودٍ": "eRn7aluRPoE", "موسيقى-الثُّوّار": "Xl1sFfeYTFg", "إسْرِقْ-مِنَ-اللهِ-قَدَرَك": "A-Gpzeo0IbE"};
-var DAILY_QUESTIONS=[
-    { q:"ماذا تفعل ست سنواتٍ بكاتبٍ؟", slug:"ماذا-تفعل-6-سنوات", title:"ماذا تفعل 6 سنوات؟" },
-    { q:"لكن ماذا لو تأخرنا بضعة ملايين أو مليارات من السنين؟",
-      slug:"مونولوج-داخلي-وقعدة-على-شط-الفرات-بالمريخ",
-      title:"مونولوج داخلي وقعدة على شط الفرات بالمريخ" },
-    { q:"ما نحن؟", slug:"ثُريّا-الأفكار", title:"ثُريّا الأفكار" },
-    { q:"لماذا لا تتوقف خيول بوسيدون عن ركلي؟",
-      slug:"الرسالة-الأخيرة-من-عزيزي-ديفو", title:"الرسالة الأخيرة من عزيزي ديفو" },
-    { q:"أي نظريات كانت ستنشأ حينها؟",
-      slug:"مونولوج-داخلي-وقعدة-على-شط-الفرات-بالمريخ",
-      title:"مونولوج داخلي وقعدة على شط الفرات بالمريخ" },
-    { q:"ما حياتنا؟", slug:"ثُريّا-الأفكار", title:"ثُريّا الأفكار" },
-    { q:"هل تغيّرتُ؟", slug:"ماذا-تفعل-6-سنوات", title:"ماذا تفعل 6 سنوات؟" }
-  ];
 var MONTHS=["كانون الثاني","شباط","آذار","نيسان","أيار","حزيران","تموز","آب","أيلول","تشرين الأول","تشرين الثاني","كانون الأول"];
 function fmtDate(iso){var p=iso.split("-");return parseInt(p[2],10)+" "+MONTHS[parseInt(p[1],10)-1]+" "+p[0];}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -82,7 +66,7 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.18;
 if("outputEncoding" in renderer)renderer.outputEncoding=THREE.sRGBEncoding;
 var scene=new THREE.Scene();
-scene.background=new THREE.Color(0x02030a);
+scene.background=new THREE.Color(0x05070f);
 var camera=new THREE.PerspectiveCamera(58,1,0.1,3000);
 camera.position.set(0,19,66);
 var target=new THREE.Vector3(0,0,0);
@@ -171,25 +155,27 @@ var skyDome=new THREE.Mesh(new THREE.SphereGeometry(1500,24,16),
     fragmentShader:[
       "varying vec3 vDir;",
       "void main(){float h=vDir.y*0.5+0.5;",
-      " vec3 deep=vec3(0.004,0.006,0.020);",
-      " vec3 mid=vec3(0.016,0.030,0.075);",
+      " vec3 deep=vec3(0.010,0.014,0.032);",
+      " vec3 mid=vec3(0.020,0.034,0.070);",
       " vec3 violet=vec3(0.045,0.020,0.075);",
       " vec3 c=mix(deep,mid,pow(h,1.6));",
       " float neb=pow(max(0.0,sin(vDir.x*3.1+vDir.y*5.3)*sin(vDir.z*2.7-vDir.y*4.1)),3.0);",
-      " c+=violet*neb*0.55;",
+      " c+=violet*neb*0.85;",
       " float neb2=pow(max(0.0,sin(vDir.z*4.3+1.7)*sin(vDir.x*2.2-vDir.y*3.6)),4.0);",
-      " c+=vec3(0.010,0.045,0.055)*neb2*0.5;",
+      " c+=vec3(0.010,0.045,0.055)*neb2*0.8;"
+      ," float neb3=pow(max(0.0,sin(vDir.x*2.6-1.3)*sin(vDir.y*3.4+vDir.z*2.0)),3.0);"
+      ," c+=vec3(0.075,0.018,0.045)*neb3*0.8;",
       " gl_FragColor=vec4(c,1.0);}"
     ].join("\n")}));
 skyDome.renderOrder=-10;skyDome.frustumCulled=false;scene.add(skyDome);
 /* سدم خافتة ملونة في حجم العالم على طول الكون ومسار الغوص */
 (function nebulae(){
-  var cols=[0x2a4a8f,0x4a2a7f,0x175f6b,0x8f4a3a,0x2a6b8f,0x5f2a6b];
-  for(var i=0;i<18;i++){
+  var cols=[0x2a4aaf,0x5a2a9f,0x177f8b,0x9f3a5a,0x2a6baf,0x6f2a7b];
+  for(var i=0;i<14;i++){
     var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,
-      color:cols[i%cols.length],transparent:true,opacity:0.022+rnd()*0.03,
+      color:cols[i%cols.length],transparent:true,opacity:0.030+rnd()*0.035,
       depthWrite:false,blending:THREE.AdditiveBlending}));
-    if(i<9)sp.position.set(gauss()*150,gauss()*90,gauss()*130-30);
+    if(i<8)sp.position.set(gauss()*150,gauss()*90,gauss()*130-30);
     else sp.position.set(gauss()*130,gauss()*80,30-rnd()*720);
     var sc=70+rnd()*120;sp.scale.set(sc,sc*0.62,1);sp.renderOrder=-5;
     scene.add(sp);
@@ -206,8 +192,8 @@ function galaxyPoints(count,radius,colCore,colArm,colEdge,arms){
       warm=new THREE.Color("#FFD9A8");
   function armPos(t,scatter,angleOff){
     var arm=Math.floor(rnd()*arms)/arms*Math.PI*2;
-    var spur=rnd()<0.32?0.30+t*0.55:0; /* ذراع فرعية تنشق عن الرئيسية */
-    var ang=arm+spur+t*3.5+(angleOff||0)+gauss()*scatter;
+    var spur=rnd()<0.45?0.22+t*0.42:0; /* ذراع فرعية تنشق عن الرئيسية */
+    var ang=arm+spur+t*4.2+(angleOff||0)+gauss()*scatter;
     var r=Math.max(0.02,t)*radius;
     return [Math.cos(ang)*r,gauss()*radius*0.045*(1-t*0.5),Math.sin(ang)*r,ang];
   }
@@ -215,7 +201,7 @@ function galaxyPoints(count,radius,colCore,colArm,colEdge,arms){
   grp.add(makePoints(Math.round(count*0.14),function(i,c){
     var t=Math.pow(rnd(),0.6),p=armPos(t,0.34);
     c.copy(cArm).lerp(cEdge,t*0.8);
-    return [p[0],p[1]*1.6,p[2],radius*(0.10+rnd()*0.14),0.032*(1-t*0.6)];
+    return [p[0],p[1]*1.6,p[2],radius*(0.10+rnd()*0.14),0.038*(1-t*0.6)];
   },false,0));
   /* القلب الدافئ المتدرج */
   grp.add(makePoints(Math.round(count*0.17),function(i,c){
@@ -223,38 +209,38 @@ function galaxyPoints(count,radius,colCore,colArm,colEdge,arms){
     c.copy(warm).lerp(cCore,rnd()*0.7);
     var b=0.45+rnd()*0.45;c.multiplyScalar(b);
     return [Math.cos(a)*r,gauss()*radius*0.055,Math.sin(a)*r,
-      radius*(0.010+rnd()*0.016),0.32+rnd()*0.4];
+      radius*(0.010+rnd()*0.016),0.32+rnd()*0.42];
   },false,1));
   /* نجوم القرص والأذرع بتفاوت حجم وسطوع ولون */
   grp.add(makePoints(Math.round(count*0.58),function(i,c){
-    var t=Math.pow(rnd(),0.58),p=armPos(t,0.16+0.22*t);
+    var t=Math.pow(rnd(),0.58),p=armPos(t,0.13+0.18*t);
     c.copy(cCore).lerp(cArm,Math.min(1,t*1.7)).lerp(cEdge,Math.max(0,t-0.5)*1.5);
     if(rnd()<0.16)c.lerp(young,0.45); /* نجوم فتية زرقاء بالأذرع */
     if(rnd()<0.08)c.lerp(warm,0.6);
-    var giant=rnd()<0.02,b=(giant?1.15:0.34)+rnd()*0.5;
+    var giant=rnd()<0.03,b=(giant?1.5:0.55)+rnd()*0.65;
     c.multiplyScalar(b);
     return [p[0],p[1],p[2],
       radius*(giant?0.028+rnd()*0.024:0.008+rnd()*0.013),
-      (0.26+rnd()*0.5)*Math.pow(1-t,0.45)];
+      (0.42+rnd()*0.55)*Math.pow(1-t,0.35)];
   },false,1));
   /* مناطق تشكّل النجوم الوردية والزرقاء على الأذرع */
-  grp.add(makePoints(Math.round(count*0.04),function(i,c){
+  grp.add(makePoints(Math.round(count*0.02),function(i,c){
     var t=0.22+rnd()*0.74,p=armPos(t,0.07);
     c.copy(rnd()<0.45?pink:young).multiplyScalar(0.55+rnd()*0.4);
-    return [p[0],p[1],p[2],radius*(0.024+rnd()*0.04),0.16+rnd()*0.2];
+    return [p[0],p[1],p[2],radius*(0.024+rnd()*0.04),0.08+rnd()*0.12];
   },false,2));
   /* ممرات الغبار الداكنة على الحافة الداخلية للأذرع */
   grp.add(makePoints(Math.round(count*0.15),function(i,c){
     var t=0.12+Math.pow(rnd(),0.8)*0.85,p=armPos(t,0.05,-0.20);
     c.setRGB(0.015,0.010,0.008);
-    return [p[0],p[1]+radius*0.012,p[2],radius*(0.035+rnd()*0.06),0.30*(1-t*0.45)];
+    return [p[0],p[1]+radius*0.012,p[2],radius*(0.030+rnd()*0.05),0.15*(1-t*0.45)];
   },true,3));
   /* هالة خافتة كروية */
   grp.add(makePoints(Math.round(count*0.05),function(i,c){
     var r=radius*(0.35+rnd()*0.85),a=rnd()*Math.PI*2,y=gauss()*0.75;
     c.copy(cArm).lerp(warm,0.4);
     return [Math.cos(a)*r,y*r*0.55,Math.sin(a)*r,
-      radius*(0.012+rnd()*0.02),0.10+rnd()*0.16];
+      radius*(0.012+rnd()*0.02),0.06+rnd()*0.10];
   },false,0));
   return grp;
 }
@@ -263,14 +249,14 @@ function galaxyPoints(count,radius,colCore,colArm,colEdge,arms){
    موزعة في حجم المشهد وعلى طول مسار الغوص فتتحرك كلها ببارالاكس عمقها */
 (function starfield(){
   var palette=["#DCE8FF","#FFF3E0","#BFD4FF","#FFE0C2","#F4EFE9","#FFC9B0"];
-  var pts=makePoints(2400,function(i,c){
+  var pts=makePoints(1100,function(i,c){
     var x,y,z;
     if(rnd()<0.55){x=gauss()*95;y=gauss()*62;z=45-rnd()*780;}
     else{x=gauss()*115;y=gauss()*72;z=gauss()*85-12;}
     c.set(palette[Math.floor(rnd()*palette.length)]);
     var bright=rnd()<0.05;
     c.multiplyScalar(bright?1.35:0.55+rnd()*0.7);
-    return [x,y,z,bright?0.55+rnd()*0.5:0.16+rnd()*0.34,0.3+rnd()*0.7];
+    return [x,y,z,bright?0.5+rnd()*0.45:0.14+rnd()*0.3,0.22+rnd()*0.55];
   },false,0);
   scene.add(pts);
 })();
@@ -288,7 +274,15 @@ var accretion2=new THREE.Mesh(new THREE.RingGeometry(3.4,4.6,64),
 accretion2.rotation.x=Math.PI/2.25;centerGroup.add(accretion2);
 var centerGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:0xffb27a,
   transparent:true,opacity:0.34,depthWrite:false,blending:THREE.AdditiveBlending}));
-centerGlow.scale.set(11,11,1);centerGlow.renderOrder=0;centerGroup.add(centerGlow);
+centerGlow.scale.set(9,9,1);centerGlow.renderOrder=0;centerGroup.add(centerGlow);
+var accretionPts=makePoints(2600,function(i,c){
+  var rr=1.85+Math.pow(rnd(),1.4)*2.9,a=rnd()*Math.PI*2;
+  var hot=Math.max(0,1-(rr-1.85)/2.9);
+  c.set(hot>0.72?"#FFF3D6":hot>0.4?"#FFC65C":"#E8722A").multiplyScalar(0.55+hot*0.85+rnd()*0.3);
+  return [Math.cos(a)*rr,gauss()*0.05*(1+rr*0.10),Math.sin(a)*rr,
+    0.05+rnd()*0.11,0.35+rnd()*0.6];
+},false,2);
+accretionPts.rotation.x=Math.PI/2.25;centerGroup.add(accretionPts);
 var photonRing=new THREE.Mesh(new THREE.TorusGeometry(1.72,0.045,10,72),
   new THREE.MeshBasicMaterial({color:0xffd9a8,transparent:true,opacity:0.85,depthWrite:false}));
 photonRing.rotation.x=Math.PI/2.25;centerGroup.add(photonRing);
@@ -302,8 +296,8 @@ function meemTexture(){
   x.fillStyle="#FF8A70";x.beginPath();x.arc(556.5,540,52.8,0,7);x.fill();
   return new THREE.CanvasTexture(c);
 }
-var meem=new THREE.Sprite(new THREE.SpriteMaterial({map:meemTexture(),transparent:true,depthWrite:false,depthTest:true}));
-meem.scale.set(2.9,2.9,1);meem.renderOrder=5;centerGroup.add(meem);
+var meem=new THREE.Sprite(new THREE.SpriteMaterial({map:meemTexture(),color:0xffa58c,transparent:true,depthWrite:false,depthTest:false}));
+meem.scale.set(2.9,2.9,1);meem.renderOrder=6;centerGroup.add(meem);
 /* شرر اللوحة يبتلعه القرص */
 var sparkN=140,sparkPos=new Float32Array(sparkN*3),sparkCol=new Float32Array(sparkN*3);
 for(var si=0;si<sparkN;si++){
@@ -319,15 +313,15 @@ centerGroup.add(sparks);
 
 /* ---------- المجرات ومقالاتها ---------- */
 var galaxyGroups={},articleStars=[],pickables=[];
-var GAL_POS={majd:[-11.5,7,-1],monad:[11.5,6.5,-2],shardat:[-2,-10,1]};
+var GAL_POS={majd:[-11,7.5,-1],monad:[11,7,-2],shardat:[-2,-10.5,1]};
 Object.keys(GALAXIES).forEach(function(key){
   var g=GALAXIES[key],grp=new THREE.Group();
   grp.position.fromArray(GAL_POS[key]);
   grp.rotation.set(g.incl*0.9,g.pa,g.incl*0.4);
-  grp.add(galaxyPoints(2400,6.2,"#FFF3E0",g.color,g.accent,2));
+  grp.add(galaxyPoints(3400,6.6,"#FFF3E0",g.color,g.accent,2));
   var core=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:new THREE.Color(g.color),
-    transparent:true,opacity:0.5,depthWrite:false,blending:THREE.AdditiveBlending}));
-  core.scale.set(2.2,2.2,1);grp.add(core);
+    transparent:true,opacity:0.30,depthWrite:false,blending:THREE.AdditiveBlending}));
+  core.scale.set(1.7,1.7,1);grp.add(core);
   var disc=new THREE.Mesh(new THREE.CircleGeometry(6.4,24),
     new THREE.MeshBasicMaterial({visible:false}));
   disc.userData={type:"galaxy",key:key};grp.add(disc);pickables.push(disc);
@@ -339,34 +333,34 @@ ARTICLES.forEach(function(a,i){
   var count=ARTICLES.filter(function(x){return x.galaxy===a.galaxy;}).length;
   var ang=(n-1)/count*Math.PI*2+(a.galaxy==="majd"?0.5:a.galaxy==="monad"?1.9:0.2);
   var rad=3.4+((n*37)%3)*0.9;
-  var star=new THREE.Mesh(new THREE.SphereGeometry(0.17,12,10),
+  var star=new THREE.Mesh(new THREE.SphereGeometry(0.15,12,10),
     new THREE.MeshBasicMaterial({color:new THREE.Color(GALAXIES[a.galaxy].label)}));
   star.position.set(Math.cos(ang)*rad,0.25,Math.sin(ang)*rad);
   var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,
-    color:new THREE.Color(GALAXIES[a.galaxy].color),transparent:true,opacity:0.55,
+    color:new THREE.Color(GALAXIES[a.galaxy].color),transparent:true,opacity:0.5,
     depthWrite:false,blending:THREE.AdditiveBlending}));
-  glow.scale.set(0.72,0.72,1);star.add(glow);
+  glow.scale.set(0.95,0.95,1);star.add(glow);
   star.userData={type:"article",article:a};
   galaxyGroups[a.galaxy].add(star);articleStars.push(star);pickables.push(star);
   a._star=star;
 });
 
 /* ---------- درب التبانة: نفس أسلوب بقية المجرات ---------- */
-var MW_POS=new THREE.Vector3(26,-22,-85);
+var MW_POS=new THREE.Vector3(38,-32,-108);
 var mwGroup=new THREE.Group();mwGroup.position.copy(MW_POS);
 mwGroup.rotation.set(0.62,0.4,0.18);
-mwGroup.add(galaxyPoints(6500,17,"#FFF3E0","#AFC4F2","#6FA8FF",3));
+mwGroup.add(galaxyPoints(6500,17,"#FFF3E0","#AFC4F2","#6FA8FF",2));
 var mwCore=new THREE.Mesh(new THREE.SphereGeometry(1.15,24,18),
   new THREE.MeshBasicMaterial({color:0x05060c}));
 mwGroup.add(mwCore);
 var mwGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:0xffe2b0,
-  transparent:true,opacity:0.45,depthWrite:false,blending:THREE.AdditiveBlending}));
+  transparent:true,opacity:0.28,depthWrite:false,blending:THREE.AdditiveBlending}));
 mwGlow.scale.set(7,7,1);mwGroup.add(mwGlow);
 /* علامة الشمس على ذراع الجبار */
 var sunMarkerPos=new THREE.Vector3(-9.5,0.4,6.5);
 var sunMarker=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,color:0xffd98a,
   transparent:true,opacity:1,depthWrite:false,blending:THREE.AdditiveBlending}));
-sunMarker.scale.set(2.2,2.2,1);sunMarker.position.copy(sunMarkerPos);mwGroup.add(sunMarker);
+sunMarker.scale.set(1.4,1.4,1);sunMarker.position.copy(sunMarkerPos);mwGroup.add(sunMarker);
 var mwDisc=new THREE.Mesh(new THREE.CircleGeometry(17.5,24),
   new THREE.MeshBasicMaterial({visible:false}));
 mwDisc.userData={type:"milkyway"};mwGroup.add(mwDisc);pickables.push(mwDisc);
@@ -573,17 +567,6 @@ solarGroup.add(astronaut);
   solarGroup.add(new THREE.Points(geo,pointsMaterial(1.1,0.75)));
 })();
 
-/* كواكب العبور: نفس الكواكب ظاهرة فعلياً على مسار الغوص */
-var flyby=[];
-["neptune","uranus","saturn","jupiter","earth"].forEach(function(file,i){
-  var p=PLANETS.filter(function(x){return x.file===file;})[0];
-  var m=planetMesh(p,p.r*3.4);
-  var side=i%2?1:-1;
-  m.position.set(side*(6+i),2.5-i*1.3,-300-i*58);
-  m.visible=false;scene.add(m);
-  flyby.push({mesh:m,planet:p,z:m.position.z});
-});
-
 /* ---------- مسرح الكوكب الكبير ---------- */
 var PLANET_STAGE=new THREE.Vector3(0,-420,-640);
 var planetGroup=new THREE.Group();planetGroup.position.copy(PLANET_STAGE);scene.add(planetGroup);
@@ -662,7 +645,6 @@ var planetLabels=PLANETS.map(function(p){
   var L=makeLabel(p.name,"planet");L.prio=2;return L;
 });
 var sunLabel=makeLabel("الشمس","planet");sunLabel.prio=2;
-var flybyLabel=makeLabel("","flyby");flybyLabel.prio=5;
 var syriaLabel=makeLabel("سوريا","syria");syriaLabel.prio=6;
 syriaLabel.el.style.pointerEvents="auto";syriaLabel.el.style.cursor="pointer";
 var planumLabel=makeLabel("هضبة سوريا","syria");planumLabel.prio=6;
@@ -731,14 +713,15 @@ function savePos(){
 }
 function goUniverse(){
   mode="universe";currentGalaxy=null;hideCard();
+  solarGroup.visible=false;
   planetCard.hidden=true;compassBtn.hidden=true;viewBtn.hidden=true;
-  questionEl.hidden=true;hud.classList.remove("on");
+  hud.classList.remove("on");
   setBack("",false);
   flyTo(new THREE.Vector3(0,19,66),new THREE.Vector3(0,0,0),1700);
   savePos();
 }
 function goGalaxy(key){
-  mode="galaxy";currentGalaxy=key;hideCard();questionEl.hidden=true;
+  mode="galaxy";currentGalaxy=key;hideCard();
   var c=galaxyGroups[key].position;
   setBack("رجوع إلى الكون ↩",true);
   flyTo(c.clone().add(new THREE.Vector3(0,9,23)),c.clone(),1600);
@@ -779,41 +762,64 @@ function openArticle(a){
 }
 function goMilkyWay(){
   loadPlanetTextures();
-  mode="milkyway";hideCard();questionEl.hidden=true;
+  sunMarker.scale.setScalar(1.4);sunMarker.material.opacity=1;
+  solarGroup.visible=false;
+  mode="milkyway";hideCard();
   setBack("رجوع إلى الكون ↩",true);
   flyTo(MW_POS.clone().add(new THREE.Vector3(6,20,44)),MW_POS.clone(),1900);
   if(navigator.vibrate)navigator.vibrate(12);
 }
-/* الغوص: رحلة كاميرا واحدة متصلة من درب التبانة إلى المجموعة */
+/* الغوص: رحلة كاميرا واحدة متصلة من علامة الشمس بدرب التبانة،
+   تمر بالكواكب الحقيقية نفسها بترتيبها الخارجي، وتنتهي بمشهد الوصول نفسه.
+   لا كواكب مكررة للعبور ولا استبدال مشهد عند النهاية. */
 var dive=null;
-function startDive(){
-  loadPlanetTextures();
-  mode="dive";hideCard();questionEl.hidden=true;
-  setBack("رجوع إلى درب التبانة ↩",true);
-  hud.classList.add("on");
-  var p0=camera.position.clone();
-  var nearSun=sunMarkerWorld.clone().add(new THREE.Vector3(3,2.5,9));
-  var path=new THREE.CatmullRomCurve3([
-    p0,
-    MW_POS.clone().add(new THREE.Vector3(-4,13,30)),
-    nearSun,
-    new THREE.Vector3(6,7,-150),
-    new THREE.Vector3(-8,5,-255),
-    new THREE.Vector3(9,4,-380),
-    new THREE.Vector3(-7,6,-500),
-    SOLAR.clone().add(new THREE.Vector3(26,62,205))
-  ]);
-  dive={t0:performance.now(),dur:15000,path:path,
-    look0:target.clone()};
-  dirty=true;
-}
-function solarDefaultCam(){
+function planetWorld(p){return SOLAR.clone().add(p._mesh.position);}
+function arrivalCam(){
   return {pos:SOLAR.clone().add(new THREE.Vector3(26,62,205)),
           tgt:SOLAR.clone().add(new THREE.Vector3(34,0,0))};
 }
+function startDive(){
+  loadPlanetTextures();
+  mode="dive";hideCard();
+  setBack("رجوع إلى درب التبانة ↩",true);
+  hud.classList.add("on");
+  var order=["neptune","uranus","saturn","jupiter","mars","earth"].map(function(f){
+    return PLANETS.filter(function(x){return x.file===f;})[0];});
+  var offs=[[15,8,28],[13,7,25],[12,6,23],[11,6,21],[9,5,17],[8,4,15]];
+  var camPts=[camera.position.clone(),
+    MW_POS.clone().add(new THREE.Vector3(-4,13,30)),
+    sunMarkerWorld.clone().add(new THREE.Vector3(3,2.5,9)),
+    new THREE.Vector3(10,12,-200),
+    new THREE.Vector3(-16,18,-360),
+    SOLAR.clone().add(new THREE.Vector3(185,38,130))];
+  var tgtPts=[target.clone(),MW_POS.clone(),sunMarkerWorld.clone(),
+    SOLAR.clone(),SOLAR.clone().add(new THREE.Vector3(0,0,2)),planetWorld(order[0])];
+  order.forEach(function(p,i){
+    camPts.push(planetWorld(p).add(new THREE.Vector3(offs[i][0],offs[i][1],offs[i][2])));
+    tgtPts.push(planetWorld(p));
+  });
+  var arr=arrivalCam();
+  camPts.push(SOLAR.clone().add(new THREE.Vector3(34,40,125)),arr.pos);
+  tgtPts.push(SOLAR.clone().add(new THREE.Vector3(20,0,0)),arr.tgt);
+  /* أوزان زمنية لكل مقطع: العبور بين النجوم أطول، والمرور بالكواكب على مهل.
+     الكاميرا والنظر بنفس التوقيت مقطعاً بمقطع فلا ينظر أحدهما خلف الآخر */
+  dive={t0:performance.now(),dur:17500,k:0,lastPlanet:null,
+    path:new THREE.CatmullRomCurve3(camPts,false,"catmullrom",0.12),
+    look:new THREE.CatmullRomCurve3(tgtPts,false,"catmullrom",0.12),
+    weights:[1,1,2.4,2.4,2.4,1.5,1.1,1.1,1.1,1.1,1.1,1.3,1.5],
+    order:order};
+  dirty=true;
+}
+function finishDive(){
+  var arr=arrivalCam();
+  dive=null;mode="solar";hud.classList.remove("on");
+  camera.position.copy(arr.pos);target.copy(arr.tgt);
+  setBack("رجوع إلى درب التبانة ↩",true);viewBtn.hidden=false;
+  dirty=true;
+}
+function solarDefaultCam(){return arrivalCam();}
 function goSolar(){
   mode="solar";hud.classList.remove("on");
-  flyby.forEach(function(f){f.mesh.visible=false;});
   setBack("رجوع إلى درب التبانة ↩",true);
   viewBtn.hidden=false;
   var d=solarDefaultCam();flyTo(d.pos,d.tgt,1200);
@@ -828,7 +834,7 @@ function goPlanet(p){
 backBtn.addEventListener("click",function(){
   if(mode==="article")goGalaxy(currentGalaxy);
   else if(mode==="galaxy"||mode==="milkyway")goUniverse();
-  else if(mode==="dive"){dive=null;camera.fov=58;camera.updateProjectionMatrix();pointMats.forEach(function(m){m.uniforms.uDof.value=0;});hud.classList.remove("on");goMilkyWay();}
+  else if(mode==="dive"){dive=null;hud.classList.remove("on");goMilkyWay();}
   else if(mode==="solar")goMilkyWay();
   else if(mode==="planet"){planetCard.hidden=true;compassBtn.hidden=true;goSolar();}
 });
@@ -844,30 +850,10 @@ syriaLabel.el.addEventListener("click",function(){
     flyTo(PLANET_STAGE.clone().add(new THREE.Vector3(0,2,34)),PLANET_STAGE.clone(),1100);
   }
 });
-/* سؤال اليوم عند ضغط المركز */
-function questionFor(){
-  var days=Math.floor(Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())/864e5);
-  return DAILY_QUESTIONS[((days%DAILY_QUESTIONS.length)+DAILY_QUESTIONS.length)%DAILY_QUESTIONS.length];
-}
-function showQuestion(){
-  var q=questionFor();
-  document.getElementById("atlasDailyQText").textContent=q.q;
-  document.getElementById("atlasDailyQSrc").textContent="من «"+q.title+"» · اضغط لتقرأ";
-  document.getElementById("atlasStatsLine").textContent=liveStats?
-    liveStats.articles+" نجمة · "+liveStats.galaxies+" مجرات · "+liveStats.songs+" أغانٍ في هذا الكون":
-    ARTICLES.length+" نجمة · "+Object.keys(GALAXIES).length+" مجرات · 6 أغاني في هذا الكون";
-  questionEl.hidden=false;questionEl.dataset.slug=q.slug;
-}
-questionEl.addEventListener("click",function(){
-  var a=ARTICLES.filter(function(x){return x.slug===questionEl.dataset.slug;})[0];
-  questionEl.hidden=true;
-  if(a){currentGalaxy=a.galaxy;openArticle(a);}
-});
-
 /* ---------- اللمس: تدوير وتصغير ونقر ---------- */
 var gravityHold=0;var pointers={},dragMoved=0,lastPinch=0,vel={x:0,y:0},downAt=0,downPos=null,pinchUsed=false;
 canvas.addEventListener("pointerdown",function(e){
-  canvas.setPointerCapture(e.pointerId);
+  try{canvas.setPointerCapture(e.pointerId);}catch(err){} /* لا يقتل النقر إن رفض المتصفح الالتقاط */
   pointers[e.pointerId]={x:e.clientX,y:e.clientY};
   dragMoved=0;downAt=Date.now();downPos={x:e.clientX,y:e.clientY};
   vel={x:0,y:0};lastInteract=Date.now();
@@ -899,8 +885,9 @@ canvas.addEventListener("pointermove",function(e){
   if(dragMoved>14)spawnDust(e.clientX,e.clientY);
 });
 function endPointer(e){
-  var wasTap=downPos&&!pinchUsed&&dragMoved<7&&Date.now()-downAt<450;
-  var longPress=downPos&&dragMoved<7&&Date.now()-downAt>=650;
+  var disp=downPos?Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y):999;
+  var wasTap=downPos&&!pinchUsed&&disp<16&&Date.now()-downAt<700;
+  var longPress=downPos&&disp<16&&Date.now()-downAt>=800;
   delete pointers[e.pointerId];lastPinch=0;
   if(wasTap)handleTap(e.clientX,e.clientY);
   else if(longPress&&mode!=="universe")goUniverse();
@@ -937,10 +924,35 @@ function zoomBy(f){
 }
 var ray=new THREE.Raycaster();
 function handleTap(x,y){
-  if(dive){ /* لمسة أثناء الغوص تتخطى لنهايته */
-    dive=null;hud.classList.remove("on");goSolar();return;
+  if(dive){ /* لمسة أثناء الغوص تتخطى لنهايته: نفس مشهد الوصول */
+    finishDive();return;
   }
   var r=canvas.getBoundingClientRect();
+  /* اختيار بالشاشة أولاً: أقرب نجمة مقال ضمن منطقة لمس سخية،
+     لا اعتماد على إصابة كرة صغيرة بشعاع واحد */
+  if(mode==="galaxy"||mode==="article"){
+    var bestA=null,bestD=56;
+    ARTICLES.forEach(function(a){
+      if(a.galaxy!==currentGalaxy||!a._star)return;
+      var wp=new THREE.Vector3();a._star.getWorldPosition(wp);
+      var pr=wp.clone().project(camera);if(pr.z>1)return;
+      var sx=(pr.x*0.5+0.5)*r.width+r.left,sy=(-pr.y*0.5+0.5)*r.height+r.top;
+      var d=Math.hypot(x-sx,y-sy);
+      if(d<bestD){bestD=d;bestA=a;}
+    });
+    if(bestA){openArticle(bestA);return;}
+  }
+  if(mode==="solar"){
+    var bestP=null,bestPD=52;
+    PLANETS.concat([{name:"الشمس",file:"sun",_mesh:sunMesh}]).forEach(function(p){
+      var wp=new THREE.Vector3();p._mesh.getWorldPosition(wp);
+      var pr=wp.clone().project(camera);if(pr.z>1)return;
+      var sx=(pr.x*0.5+0.5)*r.width+r.left,sy=(-pr.y*0.5+0.5)*r.height+r.top;
+      var d=Math.hypot(x-sx,y-sy);
+      if(d<bestPD){bestPD=d;bestP=p;}
+    });
+    if(bestP){goPlanet(bestP.file==="sun"?sunMesh.userData.planet:bestP);return;}
+  }
   var mouse=new THREE.Vector2(((x-r.left)/r.width)*2-1,-((y-r.top)/r.height)*2+1);
   ray.setFromCamera(mouse,camera);
   /* المركز أولاً في الكون */
@@ -948,7 +960,7 @@ function handleTap(x,y){
     var ch=ray.intersectObject(hole);
     var cp=new THREE.Vector3(0,0,0).project(camera);
     var cpx=(cp.x*0.5+0.5)*r.width+r.left,cpy=(-cp.y*0.5+0.5)*r.height+r.top;
-    if(ch.length||Math.hypot(x-cpx,y-cpy)<58){showQuestion();return;}
+    if(ch.length||Math.hypot(x-cpx,y-cpy)<58){return;} /* ضغط المركز: لا اقتراحات ولا نصوص عائمة */
   }
   var hits=ray.intersectObjects(pickables.filter(function(o){
     var u=o.userData;
@@ -974,7 +986,7 @@ function handleTap(x,y){
 
 
 /* ---------- مركز حي وبيانات حية ---------- */
-var liveStats=null,seenCommentIds=null,prevPending=null,pendingShards=0;
+var seenCommentIds=null,prevPending=null,pendingShards=0;
 var wallBursts=[],swallowBursts=[],births=[];
 var shardGroup=new THREE.Group();centerGroup.add(shardGroup);
 var memorialRing=new THREE.Mesh(new THREE.RingGeometry(5.4,5.75,72),
@@ -1026,7 +1038,7 @@ function addLiveArticle(a,key){
   ARTICLES.push(art);
   var count=ARTICLES.filter(function(x){return x.galaxy===key;}).length;
   var ang=count*2.39996,rad=3.2+(count%3)*0.9;
-  var star=new THREE.Mesh(new THREE.SphereGeometry(0.17,12,10),
+  var star=new THREE.Mesh(new THREE.SphereGeometry(0.15,12,10),
     new THREE.MeshBasicMaterial({color:new THREE.Color(GALAXIES[key].label)}));
   star.position.set(Math.cos(ang)*rad,0.25,Math.sin(ang)*rad);
   var glow=new THREE.Sprite(new THREE.SpriteMaterial({map:DOT,
@@ -1070,9 +1082,7 @@ function ingestLive(st){
     });
     try{localStorage.setItem("monadAtlasSeen",JSON.stringify({
       slugs:live.map(function(a){return a.slug;}),ts:new Date().toISOString()}));}catch(e){}
-    liveStats={articles:live.length,galaxies:ranked.length,
-      songs:(st.songs||[]).length};
-  }
+      }
   var ids=(st.comments||[]).map(function(c){return c.id;});
   if(seenCommentIds===null){
     seenCommentIds={};ids.forEach(function(id){seenCommentIds[id]=1;});
@@ -1126,66 +1136,6 @@ var lightThread=new THREE.Line(threadGeo,
 lightThread.visible=false;scene.add(lightThread);
 var sagLabel=makeLabel("Sagittarius A* · الثقب المركزي","mark");sagLabel.prio=3;
 
-/* همس المركز: سطر من نصوص مجد */
-var whisperLines=ARTICLES.filter(function(a){return a.author==="مجد"&&EXCERPTS[a.slug];})
-  .map(function(a){
-    var t=EXCERPTS[a.slug].replace(/…$/,"").trim();
-    var cut=t.split(/[.!؟،]/)[0].trim();
-    return cut.length>14?cut.slice(0,64):t.slice(0,64);
-  }).filter(function(t){return t.length>14;});
-var whisperIdx=0;
-function rotateWhisper(){
-  if(!whisperLines.length)return;
-  whisperEl.textContent="«"+whisperLines[whisperIdx%whisperLines.length]+"»";
-  whisperIdx++;
-}
-rotateWhisper();setInterval(rotateWhisper,26000);
-
-/* عدسة وتدرج لوني بهوية موناد: فينييت مرجاني/مائي خفيف فوق المشهد */
-var gradeEl=document.createElement("div");
-gradeEl.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:4;"+
-  "background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(2,3,10,.42) 100%),"+
-  "linear-gradient(160deg,rgba(255,138,112,.05),transparent 42%,rgba(52,125,118,.06));"+
-  "mix-blend-mode:screen";
-stage.appendChild(gradeEl);
-/* صوت فضاء اختياري Web Audio بلا ملفات، لا يبدأ إلا بلمسة الزائر */
-var audioCtx=null,audioGain=null,audioOn=false;
-var audioBtn=document.createElement("button");
-audioBtn.type="button";audioBtn.textContent="🔇";
-audioBtn.setAttribute("aria-label","تشغيل صوت الفضاء");
-audioBtn.style.cssText="position:absolute;bottom:118px;left:14px;z-index:8;"+
-  "width:44px;height:44px;border-radius:50%;background:rgba(10,12,22,.82);"+
-  "border:1px solid rgba(244,239,233,.25);font-size:18px;cursor:pointer;color:#F4EFE9";
-stage.appendChild(audioBtn);
-audioBtn.addEventListener("click",function(){
-  if(!audioCtx){
-    var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    audioCtx=new AC();
-    audioGain=audioCtx.createGain();audioGain.gain.value=0;
-    var filt=audioCtx.createBiquadFilter();filt.type="lowpass";filt.frequency.value=420;
-    audioGain.connect(filt);filt.connect(audioCtx.destination);
-    [55,82.5,110.3].forEach(function(f,i){
-      var o=audioCtx.createOscillator();o.type=i?"sine":"triangle";o.frequency.value=f;
-      var g=audioCtx.createGain();g.gain.value=i?0.16:0.3;
-      var lfo=audioCtx.createOscillator();lfo.frequency.value=0.05+i*0.037;
-      var lg=audioCtx.createGain();lg.gain.value=0.08;
-      lfo.connect(lg);lg.connect(g.gain);
-      o.connect(g);g.connect(audioGain);o.start();lfo.start();
-    });
-    var nb=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
-    var ch=nb.getChannelData(0),last=0;
-    for(var i=0;i<ch.length;i++){var w=Math.random()*2-1;last=(last+0.02*w)/1.02;ch[i]=last*3.2;}
-    var ns=audioCtx.createBufferSource();ns.buffer=nb;ns.loop=true;
-    var ng=audioCtx.createGain();ng.gain.value=0.5;
-    ns.connect(ng);ng.connect(audioGain);ns.start();
-  }
-  audioOn=!audioOn;
-  if(audioCtx.state==="suspended")audioCtx.resume();
-  audioGain.gain.linearRampToValueAtTime(audioOn?0.055:0,audioCtx.currentTime+1.2);
-  audioBtn.textContent=audioOn?"🔊":"🔇";
-  audioBtn.setAttribute("aria-label",audioOn?"كتم صوت الفضاء":"تشغيل صوت الفضاء");
-});
-
 /* ---------- حلقة الرسم: سلاسة أولاً ---------- */
 var fpsEMA=60,lastFrame=performance.now(),frameCount=0,fpsT0=performance.now(),centerFade=1;
 window.__atlasFps=function(){return Math.round(fpsEMA);};
@@ -1207,9 +1157,11 @@ function animate(now){
   pointMats.forEach(function(m){m.uniforms.uTime.value=t;});
   skyDome.position.copy(camera.position);
   /* دوران خامل بطيء جداً للمجرات والقرص */
-  Object.keys(galaxyGroups).forEach(function(k){galaxyGroups[k].rotation.y+=0.00035;});
-  mwGroup.rotation.y+=0.00022;
-  accretion.rotation.z+=0.0016;accretion2.rotation.z-=0.001;
+  if(mode==="universe"){
+    Object.keys(galaxyGroups).forEach(function(k){galaxyGroups[k].rotation.y+=0.00035;});
+    mwGroup.rotation.y+=0.00022;
+  } /* داخل مجرة/درب التبانة: لا دوران يحرّك النجوم تحت الإصبع */
+  accretion.rotation.z+=0.0016;accretion2.rotation.z-=0.001;accretionPts.rotation.z+=0.0022;
   /* قرص متنفس + كسوف ميم دوري + تلاشي الثقب عند دخول مجرة */
   var breathe=1+Math.sin(t*0.9)*0.06;
   accretion.scale.set(breathe,breathe,1);
@@ -1219,9 +1171,10 @@ function animate(now){
   var centerTarget=(mode==="universe")?1:0;
   centerFade+=(centerTarget-centerFade)*0.045;
   centerGroup.visible=centerFade>0.02;
+  accretionPts.material.uniforms.uTime.value=t;
   hole.material.transparent=true;hole.material.opacity=centerFade;
   accretion.material.opacity*=centerFade;accretion2.material.opacity=0.16*centerFade;
-  sparks.material.opacity=0.85*centerFade;centerGlow.material.opacity=0.34*centerFade;photonRing.material.opacity=0.85*centerFade;
+  sparks.material.opacity=0.85*centerFade;centerGlow.material.opacity=0.20*centerFade;photonRing.material.opacity=0.85*centerFade;
   shardGroup.rotation.y+=0.0022;
   shardGroup.children.forEach(function(s,i){s.rotation.y+=0.02;s.position.y=Math.sin(t*1.4+i)*0.5;});
   /* شرر تعليق جديد ينجذب للقرص ويذوب + ابتلاع شظية أثر */
@@ -1259,7 +1212,6 @@ function animate(now){
   sparks.rotation.y-=(gravityHold&&Date.now()-gravityHold>500&&Object.keys(pointers).length)?0.012:0.0012; /* جاذبية لمس */
   planetMeshes.forEach(function(m,i){m.rotation.y+=0.0012+i*0.00012;
     if(m.userData.clouds)m.userData.clouds.rotation.y+=0.00045;});
-  flyby.forEach(function(f){if(f.mesh.userData.clouds)f.mesh.userData.clouds.rotation.y+=0.0006;});
   sunUniforms.uTime.value=t;
   sunGlow.scale.setScalar(34+Math.sin(t*1.7)*1.6+Math.sin(t*4.3)*0.7);
   sunGlow.material.opacity=0.78+Math.sin(t*2.3)*0.08;
@@ -1297,65 +1249,52 @@ function animate(now){
     if(k>=1){var d=camAnim.done;camAnim=null;if(d)d();}
   }
   if(dive){
-    var dk=Math.min(1,(now-dive.t0)/dive.dur);
-    /* تشوه أطراف وعمق ميداني عند ذروة الغوص بلا خطوط طولية */
-    var peak=Math.sin(Math.min(1,dk*1.15)*Math.PI);
-    camera.fov=58+peak*13;camera.updateProjectionMatrix();
-    pointMats.forEach(function(m){
-      m.uniforms.uDof.value=peak*0.85;
-      m.uniforms.uFocus.value=Math.max(18,camera.position.distanceTo(target));
-    });
-    gradeEl.style.opacity=String(0.75+peak*0.45);
-    sunMarker.scale.setScalar(2.2+dk*7);
-    sunMarker.material.opacity=dk<0.3?1:Math.max(0,1-(dk-0.3)/0.25);
-    var de=dk<0.5?2*dk*dk:1-Math.pow(-2*dk+2,2)/2;
-    var pos=dive.path.getPoint(de);
-    var ahead=dive.path.getPoint(Math.min(1,de+0.035));
-    camera.position.copy(pos);
-    target.lerpVectors(dive.look0,ahead,Math.min(1,dk*3));
-    if(dk>0.3)target.copy(ahead);
-    var nearF=null,nearD=1e9;
-    flyby.forEach(function(f){var dz=Math.abs(camera.position.z-f.z);
-      if(dz<nearD){nearD=dz;nearF=f;}});
-    if(nearF&&nearD<85)target.lerp(nearF.mesh.position,0.55);
-    /* كواكب العبور تظهر فعلياً عند الاقتراب منها */
-    var active=null;
-    flyby.forEach(function(f){
-      var dz=Math.abs(camera.position.z-f.z);
-      f.mesh.visible=dz<135;
-      f.mesh.rotation.y+=0.004;
-      if(dz<70)active=f;
-    });
-    if(active&&dive.lastFlyby!==active.planet.file){
-      dive.lastFlyby=active.planet.file;
-      if(navigator.vibrate)navigator.vibrate(8);
+    var dk=Math.min(1,(now-dive.t0)/dive.dur);dive.k=dk;
+    /* إيقاع واحد: انطلاق هادئ، عبور ثابت، وصول بطيء بلا قفزة */
+    var sm=dk*dk*dk*(dk*(dk*6-15)+10);
+    var de=0.35*dk+0.65*sm;
+    var wTot=dive.weights.reduce(function(a,b){return a+b;},0),acc=0,seg=0,segK=1;
+    for(var wi=0;wi<dive.weights.length;wi++){
+      var w=dive.weights[wi]/wTot;
+      if(de<=acc+w||wi===dive.weights.length-1){seg=wi;segK=Math.max(0,Math.min(1,(de-acc)/w));break;}
+      acc+=w;
     }
-    if(active){
-      flybyLabel.visible=true;
-      flybyLabel.el.textContent=active.planet.name+" · "+active.planet.dist;
-      flybyLabel.pos.copy(active.mesh.position);flybyLabel.dy=-64;
-    }else flybyLabel.visible=false;
-    /* عدّاد المسافة */
+    var par=(seg+segK)/dive.weights.length;
+    camera.position.copy(dive.path.getPoint(par));
+    target.copy(dive.look.getPoint(par));
+    sunMarker.scale.setScalar(1.4+dk*7);
+    sunMarker.material.opacity=dk<0.25?1:Math.max(0,1-(dk-0.25)/0.2);
+    /* المجموعة تتكشف تدريجياً: مداراتها تظهر ببطء وهي ما تزال بعيدة */
+    var reveal=Math.max(0,Math.min(1,(dk-0.42)/0.34));
+    orbitLines.forEach(function(o){o.material.opacity=0.34*reveal;});
+    sunGlow.material.opacity=0.85*Math.max(0.12,reveal);
+    var nearP=null,nearPD=1e9;
+    PLANETS.forEach(function(pl){
+      var d=camera.position.distanceTo(planetWorld(pl));
+      if(d<nearPD){nearPD=d;nearP=pl;}
+    });
     var phase,dist;
-    if(dk<0.22){phase="مغادرة ذراع الجبار";
-      dist=Math.round(26000*(1-dk/0.22)+900)+" سنة ضوئية";}
-    else if(dk<0.42){phase="عبور سحابة أورت";
-      dist=Math.round(60000*(1-(dk-0.22)/0.2)+4000).toLocaleString("en")+" وحدة فلكية";}
-    else if(dk<0.86){phase="الكواكب الخارجية";
-      dist=(30*(1-(dk-0.42)/0.44)+1).toFixed(1)+" وحدة فلكية";}
-    else{phase="الوصول إلى المجموعة الشمسية";dist="1 وحدة فلكية";}
-    hudDist.textContent="المسافة إلى الشمس: "+dist;
+    if(dk<0.20){phase="مغادرة ذراع الجبار";
+      dist=Math.round(26000*(1-dk/0.20)+900).toLocaleString("en")+" سنة ضوئية";}
+    else if(dk<0.46){phase="عبور ما بين النجوم";dist="نحو الشمس";}
+    else if(nearP&&nearPD<75){phase="عبور "+nearP.name;dist=nearP.dist+" عن الشمس";
+      if(dive.lastPlanet!==nearP.file){dive.lastPlanet=nearP.file;
+        if(navigator.vibrate)navigator.vibrate(8);}}
+    else{phase="الاقتراب من المجموعة الشمسية";dist="الكواكب بترتيبها";}
+    if(dk>0.93){phase="الوصول إلى المجموعة الشمسية";dist="المشهد نفسه الذي عبرته";}
+    hudDist.textContent=dist;
     if(hudPhase.textContent!==phase)hudPhase.textContent=phase;
-    if(dk>=1){dive=null;camera.fov=58;camera.updateProjectionMatrix();
-      pointMats.forEach(function(m){m.uniforms.uDof.value=0;});
-      gradeEl.style.opacity="1";goSolar();}
+    if(dk>=1)finishDive();
   }
+  articleStars.forEach(function(st){
+    var gl=st.children[0];if(gl){var gs=(mode==="universe")?0.5:0.95;gl.scale.set(gs,gs,1);}
+  });
   camera.lookAt(target);
   /* التسميات حسب الوضع */
   Object.keys(galaxyLabels).forEach(function(k){
     var L=galaxyLabels[k];
     L.visible=(mode==="universe");
-    L.pos.copy(galaxyGroups[k].position);L.dy=-54;
+    L.pos.copy(galaxyGroups[k].position);L.dy=58;
   });
   ARTICLES.forEach(function(a,i){
     var L=articleLabels[i];
@@ -1375,13 +1314,12 @@ function animate(now){
     L.dy=0;
   });
   planetLabels.forEach(function(L,i){
-    L.visible=(mode==="solar");
+    L.visible=(mode==="solar"||(mode==="dive"&&dive&&dive.k>0.88));
     L.pos.copy(SOLAR).add(PLANETS[i]._mesh.position);
     L.dy=(i%2?-1:1)*(PLANETS[i].r*4+16);
   });
-  sunLabel.visible=(mode==="solar");
+  sunLabel.visible=(mode==="solar"||(mode==="dive"&&dive&&dive.k>0.88));
   sunLabel.pos.copy(SOLAR);sunLabel.dy=-52;
-  if(mode!=="dive")flybyLabel.visible=false;
   syriaLabel.visible=(mode==="planet"&&stagePlanet&&stagePlanet.file==="earth");
   if(syriaLabel.visible){
     var sp=latLon(35,38,13.4).applyQuaternion(stageSphere.quaternion);
@@ -1396,8 +1334,9 @@ function animate(now){
       camera.position.clone().sub(PLANET_STAGE).normalize())>0.25;
     planumLabel.pos.copy(PLANET_STAGE).add(pp);planumLabel.dy=-18;
   }
-  whisperEl.style.display=(mode==="universe"&&questionEl.hidden&&(now%26000)<9000)?"block":"none";
-  solarGroup.visible=(mode==="solar"||(mode==="dive"&&dive&&performance.now()-dive.t0>dive.dur*0.8));
+  /* سلطة رؤية واحدة: الكواكب غير موجودة أصلاً بمرحلة المجرة،
+     تظهر فقط ضمن الغوص بعد مغادرة درب التبانة وهي بعيدة فتكبر تدريجياً */
+  solarGroup.visible=(mode==="solar"||(mode==="dive"&&dive&&dive.k>0.42));
   if(mode==="solar"){
     var nearP=null,nearPD=1e9;
     PLANETS.forEach(function(pl){
@@ -1415,7 +1354,7 @@ function animate(now){
     }
   }else planetThread.material.opacity=0;
   planetGroup.visible=(mode==="planet");
-  mwGroup.visible=(mode!=="solar"&&mode!=="planet");
+  mwGroup.visible=(mode!=="planet");
   /* centerGroup يديره تلاشي centerFade أعلاه */
   Object.keys(galaxyGroups).forEach(function(k){
     galaxyGroups[k].visible=(mode==="universe"||((mode==="galaxy"||mode==="article")&&k===currentGalaxy));
@@ -1448,4 +1387,9 @@ addEventListener("keydown",function(e){
 window.__atlasMode=function(){return mode;};
 window.__atlasGo={universe:goUniverse,galaxy:goGalaxy,milkyway:goMilkyWay,
   dive:startDive,solar:goSolar,planet:goPlanet,article:openArticle};
+window.__atlasDebug=function(){return {mode:mode,
+  solarVisible:solarGroup.visible,planetVisible:planetGroup.visible,
+  mwVisible:mwGroup.visible,diveK:dive?+dive.k.toFixed(3):null,
+  cam:camera.position.toArray().map(function(v){return +v.toFixed(1);}),
+  tgt:target.toArray().map(function(v){return +v.toFixed(1);})};};
 })();
