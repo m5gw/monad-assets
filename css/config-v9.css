@@ -83,11 +83,11 @@ html.monad-custom-1{
   /* الخاص الداكن — معتمد 2026-12-16 */
   color-scheme:dark;
   --seed-bg:#173F3A;        /* كحلي عميق — الخلفية */
-  --seed-surface:#347D76;   /* لون مجد الأخضر المزرق — السطح/البطاقات */
+  --seed-surface:#1E4F49;   /* لون مجد الأخضر المزرق — السطح/البطاقات */
   --seed-ink:#E8DCC8;       /* رملي فاتح — النص */
-  --seed-primary:#FF8A70;   /* مرجاني دافئ — العناوين والأيقونات */
-  --seed-accent:#FF8A70;    /* مرجاني دافئ — الأزرار والتمييز */
-  --seed-glow:#FF8A70;      /* مرجاني دافئ — التوهج والخطوط المدارية */
+  --seed-primary:#FFA08A;   /* مرجاني دافئ — العناوين والأيقونات */
+  --seed-accent:#FFA08A;    /* مرجاني دافئ — الأزرار والتمييز */
+  --seed-glow:#FFA08A;      /* مرجاني دافئ — التوهج والخطوط المدارية */
   --m-ink-soft:color-mix(in srgb,var(--seed-ink) 82%,var(--seed-bg));
   --m-crystal-bg:color-mix(in srgb,var(--seed-surface) 55%,var(--seed-bg));
   --m-footer-line:color-mix(in srgb,var(--seed-surface) 65%,transparent);
@@ -95,13 +95,13 @@ html.monad-custom-1{
 html.monad-custom-2{
   /* الخاص النهاري — حضور أقوى للون مجد #347D76 بلا إزعاج */
   color-scheme:light;
-  --seed-bg:#B7D8CF;        /* لون مجد مفتّحاً بقوة — الخلفية */
-  --seed-surface:#7FB8B0;   /* درجة مشبعة من لون مجد — البطاقات */
-  --seed-ink:#0F2F2B;       /* أعمق درجات لون مجد — النص */
-  --seed-primary:#14524B;   /* لون مجد مغتماً — العناوين والأيقونات */
+  --seed-bg:#ffffff;        /* لون مجد مفتّحاً بقوة — الخلفية */
+  --seed-surface:#eef6f3;   /* درجة مشبعة من لون مجد — البطاقات */
+  --seed-ink:#1a1a1a;       /* أعمق درجات لون مجد — النص */
+  --seed-primary:#347D76;   /* لون مجد مغتماً — العناوين والأيقونات */
   --seed-accent:#347D76;    /* لون مجد نفسه — الأزرار والتمييز */
   --seed-glow:#347D76;      /* لون مجد نفسه — التوهج والخطوط المدارية */
-  --m-heading:#0F2F2B;
+  --m-heading:#347D76;
   --m-ink-soft:color-mix(in srgb,var(--seed-ink) 82%,var(--seed-bg));
   --m-crystal-bg:color-mix(in srgb,var(--seed-surface) 78%,transparent);
   --m-footer-line:color-mix(in srgb,var(--seed-accent) 65%,transparent);
