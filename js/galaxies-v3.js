@@ -340,8 +340,10 @@
 
   var labelsFetching = false, labelsFetchedAt = 0;
   function fetchAllEntries(start, acc) {
-    return fetch("/feeds/posts/summary?alt=json&max-results=150&start-index=" + start)
-      .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    return (window.__monadFeed
+      ? window.__monadFeed("/feeds/posts/summary?alt=json&max-results=150&start-index=" + start, 18e5)
+      : fetch("/feeds/posts/summary?alt=json&max-results=150&start-index=" + start)
+          .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }))
       .then(function(json) {
         var page = (json.feed && json.feed.entry) || [];
         var all = acc.concat(page);
